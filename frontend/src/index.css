@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* DENTALIS design tokens: Deep Navy / Clinical Teal / Medical Blue / Ice White */
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --color-navy-950: #071426;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #12294a;
+  --color-navy-700: #1c3a63;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-blue-500: #2f80ed;
+  --color-blue-600: #1d6fdc;
+  --color-ice-50: #f7fafc;
+  --color-ice-100: #eef4f9;
+  --color-ice-200: #dde8f1;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(11 31 58 / 0.06), 0 8px 24px -12px rgb(11 31 58 / 0.18);
+}
+
+:root {
+  --bg: #f7fafc;
+  --surface: #ffffff;
+  --surface-2: #eef4f9;
+  --line: #d6e2ec;
+  --fg: #0b1f3a;
+  --muted: #526580;
+  --brand: #0d9488;
+  --brand-fg: #ffffff;
+  --accent: #1d6fdc;
+  --danger: #c0392b;
+  --warning: #a55c00;
+  --success: #0f766e;
+  color-scheme: light;
+}
+.dark {
+  --bg: #071426;
+  --surface: #0d2039;
+  --surface-2: #12294a;
+  --line: #22406a;
+  --fg: #e8f0f8;
+  --muted: #9bb0c8;
+  --brand: #2dd4bf;
+  --brand-fg: #04201c;
+  --accent: #6aa6f5;
+  --danger: #ff8a7a;
+  --warning: #f5b94e;
+  --success: #4fd1b8;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.animate-fade-in { animation: fade-in 0.18s ease-out; }
+
+/* ---- Visual layer: ambient background, glass cards, animated icons ---- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 480px at 8% -10%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 60%),
+    radial-gradient(780px 420px at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%);
+}
+.card-glass {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: var(--shadow-card); backdrop-filter: blur(10px);
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s;
+}
+.card-glass:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(11 31 58 / 0.08), 0 16px 34px -14px rgb(11 31 58 / 0.28); }
+.text-gradient { background: linear-gradient(90deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@keyframes icon-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes icon-pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 35%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.icon-anim { animation: icon-float 3.6s ease-in-out infinite; transform-origin: center; }
+.icon-chip { animation: icon-pulse-ring 2.8s ease-out infinite; }
+.card-glass:hover .icon-anim { animation-duration: 1.2s; }
+.rise-in > * { animation: rise-in 0.5s cubic-bezier(.2,.8,.2,1) both; }
+.rise-in > *:nth-child(2) { animation-delay: 60ms; } .rise-in > *:nth-child(3) { animation-delay: 120ms; } .rise-in > *:nth-child(4) { animation-delay: 180ms; }
+.rise-in > *:nth-child(5) { animation-delay: 240ms; } .rise-in > *:nth-child(6) { animation-delay: 300ms; }
+
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+}

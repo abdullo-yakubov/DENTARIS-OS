@@ -1,0 +1,50 @@
+# DENTALIS OS production-style stack: PostgreSQL (not published) + API/SPA (not published) + Caddy (HTTPS on 443).
+# Secrets come from infrastructure/prod/.env (gitignored), created by scripts/install.ps1. Never commit it.
+name: dentalis-prod
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: dentalis
+      POSTGRES_USER: dentalis
+      POSTGRES_PASSWORD: ${DENTALIS_DB_PASSWORD:?run scripts/install.ps1 first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dentalis -d dentalis"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: ../..
+    image: dentalis-os:local
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Dentalis: Host=postgres;Port=5432;Database=dentalis;Username=dentalis;Password=${DENTALIS_DB_PASSWORD}
+      Database__AutoMigrate: "true"
+      Hosting__TrustForwardedHeaders: "true"   # safe only because the API port is not published
+      Ai__Enabled: "false"
+    volumes:
+      - files:/data/files
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "${DENTALIS_HTTP_PORT:-80}:80"
+      - "${DENTALIS_HTTPS_PORT:-443}:443"
+    environment:
+      DENTALIS_HOST: ${DENTALIS_HOST:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+volumes:
+  pgdata:
+  files:
+  caddy_data:

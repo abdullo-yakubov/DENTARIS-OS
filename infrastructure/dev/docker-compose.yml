@@ -1,0 +1,25 @@
+# Dev-only PostgreSQL for DENTALIS OS. Credentials come from the gitignored .env (see scripts/dev-init.ps1).
+name: dentalis-os
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: dentalis-os-postgres
+    restart: unless-stopped
+    # Docker's default /dev/shm is 64 MB; parallel query workers exhaust it under concurrent load
+    # ("could not resize shared memory segment ... No space left on device", HTTP 500). Measured in EV-016.
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: dentalis
+      POSTGRES_USER: dentalis
+      POSTGRES_PASSWORD: ${DENTALIS_DB_PASSWORD:?run scripts/dev-init.ps1 first}
+    ports:
+      - "127.0.0.1:${DENTALIS_DB_PORT:-55442}:5432"
+    volumes:
+      - dentalis-os-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dentalis -d dentalis"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  dentalis-os-pgdata:

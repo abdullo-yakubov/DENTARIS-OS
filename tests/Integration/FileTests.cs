@@ -1,0 +1,129 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+
+namespace Dentalis.IntegrationTests;
+
+[Collection("api")]
+public class FileTests(DentalisFactory f)
+{
+    private static byte[] Pdf(string marker) => Encoding.ASCII.GetBytes($"%PDF-1.4\n% {marker}\n%%EOF");
+
+    private async Task<(ApiClient Owner, Guid Patient)> OwnerWithPatientAsync()
+    {
+        var (o, _) = await Seed.RegisterOwnerAsync(f);
+        return (o, await Seed.CreatePatientAsync(o));
+    }
+
+    [Fact]
+    public async Task Upload_list_download_roundtrip_with_safe_headers()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var bytes = Pdf(Guid.NewGuid().ToString());
+        var up = await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "..\\..\\evil/Scan 1.pdf"));
+        Assert.Equal("application/pdf", up.GetProperty("contentType").GetString());
+        Assert.Equal("Scan 1.pdf", up.GetProperty("fileName").GetString());
+        Assert.Equal(bytes.Length, up.GetProperty("sizeBytes").GetInt64());
+        var id = up.GetProperty("id").GetGuid();
+
+        var list = await o.ReadAsync<JsonElement>(await o.GetAsync($"/api/patients/{p}/files"));
+        Assert.Equal(1, list.GetArrayLength());
+
+        var dl = await o.GetAsync($"/api/patients/{p}/files/{id}/content");
+        Assert.Equal(HttpStatusCode.OK, dl.StatusCode);
+        Assert.Equal(bytes, await dl.Content.ReadAsByteArrayAsync());
+        Assert.Equal("attachment", dl.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.Contains("no-store", dl.Headers.CacheControl!.ToString());
+        Assert.Contains("nosniff", string.Join(",", dl.Headers.GetValues("X-Content-Type-Options")));
+    }
+
+    [Fact]
+    public async Task Content_type_is_detected_from_bytes_not_from_name()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var exe = Encoding.ASCII.GetBytes("MZ\u0090\0\u0003\0\0\0 not a pdf");
+        var r = await o.UploadAsync($"/api/patients/{p}/files", exe, "report.pdf");
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await o.UploadAsync($"/api/patients/{p}/files", [], "empty.pdf")).StatusCode);
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0 };
+        var ok = await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", png, "x.txt"));
+        Assert.Equal("image/png", ok.GetProperty("contentType").GetString());
+    }
+
+    [Fact]
+    public async Task Oversized_upload_is_rejected()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var big = new byte[26 * 1024 * 1024];
+        Encoding.ASCII.GetBytes("%PDF-1.4").CopyTo(big, 0);
+        var r = await o.UploadAsync($"/api/patients/{p}/files", big, "big.pdf");
+        Assert.True(r.StatusCode is HttpStatusCode.RequestEntityTooLarge or HttpStatusCode.BadRequest, $"got {(int)r.StatusCode}");
+    }
+
+    [Fact]
+    public async Task Files_require_clinical_permissions_and_authentication()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var up = await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", Pdf("x" + Guid.NewGuid()), "a.pdf"));
+        var id = up.GetProperty("id").GetGuid();
+        foreach (var role in new[] { "Administrator", "Receptionist" })
+        {
+            var (_, email) = await Seed.CreateUserAsync(o, role);
+            var c = f.NewClient();
+            Assert.Equal(HttpStatusCode.OK, (await c.LoginAsync(email, Seed.Password)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync($"/api/patients/{p}/files")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync($"/api/patients/{p}/files/{id}/content")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await c.UploadAsync($"/api/patients/{p}/files", Pdf("y"), "b.pdf")).StatusCode);
+        }
+        var anon = f.NewClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.GetAsync($"/api/patients/{p}/files/{id}/content")).StatusCode);
+        // CSRF is mandatory for uploads
+        var noCsrf = await o.SendAsync(HttpMethod.Post, $"/api/patients/{p}/files", new { }, csrf: false);
+        Assert.True(noCsrf.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Files_are_isolated_between_organizations()
+    {
+        var (a, pa) = await OwnerWithPatientAsync();
+        var (b, pb) = await OwnerWithPatientAsync();
+        var up = await a.ReadAsync<JsonElement>(await a.UploadAsync($"/api/patients/{pa}/files", Pdf("a" + Guid.NewGuid()), "a.pdf"));
+        var id = up.GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.NotFound, (await b.GetAsync($"/api/patients/{pa}/files/{id}/content")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await b.GetAsync($"/api/patients/{pb}/files/{id}/content")).StatusCode); // right tenant, wrong patient
+        Assert.Equal(HttpStatusCode.NotFound, (await b.GetAsync($"/api/patients/{pa}/files")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await b.PostAsync($"/api/patients/{pa}/files/{id}/archive", new { reason = "x" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Archive_needs_reason_hides_file_but_keeps_bytes()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var bytes = Pdf(Guid.NewGuid().ToString());
+        var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "a.pdf"))).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.BadRequest, (await o.PostAsync($"/api/patients/{p}/files/{id}/archive", new { reason = " " })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await o.PostAsync($"/api/patients/{p}/files/{id}/archive", new { reason = "Uploaded to wrong patient" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await o.PostAsync($"/api/patients/{p}/files/{id}/archive", new { reason = "again" })).StatusCode);
+        Assert.Equal(0, (await o.ReadAsync<JsonElement>(await o.GetAsync($"/api/patients/{p}/files"))).GetArrayLength());
+        var all = await o.ReadAsync<JsonElement>(await o.GetAsync($"/api/patients/{p}/files?includeArchived=true"));
+        Assert.Equal("Uploaded to wrong patient", all[0].GetProperty("archiveReason").GetString());
+        Assert.Equal(bytes, await (await o.GetAsync($"/api/patients/{p}/files/{id}/content")).Content.ReadAsByteArrayAsync());
+    }
+
+    [Fact]
+    public async Task Tampered_stored_file_fails_integrity_check_and_is_audited_without_names()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var marker = "tamper-" + Guid.NewGuid().ToString("N");
+        var bytes = Pdf(marker);
+        var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "Patient-Secret-Name.pdf"))).GetProperty("id").GetGuid();
+        var path = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => File.ReadAllBytes(x).AsSpan().SequenceEqual(bytes));
+        Assert.DoesNotContain(marker, path);
+        File.WriteAllBytes(path, Pdf("TAMPERED"));
+        Assert.Equal(HttpStatusCode.Conflict, (await o.GetAsync($"/api/patients/{p}/files/{id}/content")).StatusCode);
+        var audit = await (await o.GetAsync("/api/audit")).Content.ReadAsStringAsync();
+        Assert.Contains("clinical.file.integrity_failed", audit);
+        Assert.Contains("clinical.file.uploaded", audit);
+        Assert.DoesNotContain("Patient-Secret-Name", audit);
+    }
+}

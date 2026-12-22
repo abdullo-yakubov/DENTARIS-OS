@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test'
+import { loginAndCreatePatient as openPatient, shot } from './helpers'
+
+test('medical record: draft → approve → amend with reason keeps history', async ({ page }) => {
+  await openPatient(page)
+  await page.getByRole('button', { name: 'Новая запись' }).last().click()
+  await page.getByLabel('Заголовок').fill('Осмотр E2E')
+  await page.getByLabel('Содержание').fill('Тестовое содержание (не реальные данные)')
+  await page.getByRole('button', { name: 'Создать' }).click()
+  await page.getByRole('button', { name: 'Утвердить' }).click()
+  await expect(page.getByText('Утверждённая запись неизменяема')).toBeVisible()
+  await page.getByRole('button', { name: 'Исправить (новая версия)' }).click()
+  await page.getByLabel('Содержание').fill('Исправленное содержание')
+  await page.getByLabel('Причина').fill('Уточнение')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.getByText('Версия 2').first()).toBeVisible()
+  await expect(page.getByText('Версия 1').first()).toBeVisible()
+  await page.screenshot({ path: shot('12-record-versions') })
+})
+
+test('payment reversal and void guard', async ({ page }) => {
+  await openPatient(page)
+  await page.getByRole('button', { name: 'Новый счёт' }).click()
+  await page.getByLabel('Наименование').fill('Консультация')
+  await page.getByLabel('Цена').fill('150')
+  await page.getByRole('button', { name: 'Создать' }).click()
+  await page.getByRole('button', { name: 'Выставить' }).click()
+  await page.getByRole('button', { name: 'Принять оплату' }).click()
+  await page.getByLabel('Сумма').fill('50')
+  await page.getByRole('button', { name: 'Принять оплату' }).last().click()
+  const dlg = page.getByRole('dialog')
+  await expect(dlg.getByText('Платежи')).toBeVisible()
+  // void is not offered while the invoice has a net payment
+  await expect(dlg.getByRole('button', { name: 'Аннулировать' })).toHaveCount(0)
+  await dlg.getByRole('button', { name: 'Сторнировать' }).first().click()
+  await dlg.getByLabel('Причина сторно').fill('Ошибка кассира')
+  await dlg.getByRole('button', { name: 'Сторнировать' }).last().click()
+  await expect(dlg.getByText('Сторно').first()).toBeVisible()
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: shot('13-invoice-reversed') })
+  await expect(dlg.getByRole('button', { name: 'Аннулировать' })).toBeVisible()
+})

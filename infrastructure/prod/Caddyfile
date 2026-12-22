@@ -1,0 +1,6 @@
+# {$DENTALIS_HOST}: "localhost"/an IP/an internal name -> Caddy's own local CA (browser shows a warning until its root is trusted);
+# a public DNS name pointing at this machine -> automatic Let's Encrypt certificate.
+{$DENTALIS_HOST:localhost} {
+	encode zstd gzip
+	reverse_proxy api:8080
+}
