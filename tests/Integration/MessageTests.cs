@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 /// <summary>Synthetic data only; no channel is connected, so nothing is ever sent.</summary>
 [Collection("api")]
-public class MessageTests(DentalisFactory f)
+public class MessageTests(TabassumFactory f)
 {
     private const string Phone = "+992 00 000 00 01";
 

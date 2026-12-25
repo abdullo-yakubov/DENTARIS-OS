@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class FinanceTests(DentalisFactory f)
+public class FinanceTests(TabassumFactory f)
 {
     private static object Lines(decimal price = 100m) => new[] { new { description = "Consultation", quantity = 2m, unitPrice = price, tooth = (int?)null } };
 
-    private static async Task<(ApiClient Owner, Guid Patient, Guid Invoice)> IssuedInvoiceAsync(DentalisFactory f, decimal price = 100m)
+    private static async Task<(ApiClient Owner, Guid Patient, Guid Invoice)> IssuedInvoiceAsync(TabassumFactory f, decimal price = 100m)
     {
         var (owner, _) = await Seed.RegisterOwnerAsync(f);
         var patient = await Seed.CreatePatientAsync(owner);

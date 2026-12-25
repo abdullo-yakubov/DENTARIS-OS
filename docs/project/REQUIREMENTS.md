@@ -34,7 +34,7 @@ VERIFIED only with an entry in [EVIDENCE.md](../audit/EVIDENCE.md). Scope: R1 = 
 | SEC-003 | CSRF, login rate limiting, lockout (EV-003); cookie flags untested | R1 | PARTIAL |
 | SEC-004 | Audit trail | R1 | VERIFIED (append-only triggers in the database; EV-036) |
 | SEC-005 | MFA | R1 | IMPLEMENTED (EV-012; QR, enforced policy with a grace period, admin reset EV-036; not scanned with a real phone) |
-| SEC-006 | Encrypted backups | R1 | PARTIAL (AES-256-GCM backups, retention, verified restore drill, scheduled task DentalisOS-Backup registered (every 4 h, RPO <= 4 h while machine on and DB container running; key stored in user env on the same machine); EV-014/015/016; off-site copy, key escrow, PITR absent) |
+| SEC-006 | Encrypted backups | R1 | PARTIAL (AES-256-GCM backups, retention, verified restore drill, scheduled task TabassumOS-Backup registered (every 4 h, RPO <= 4 h while machine on and DB container running; key stored in user env on the same machine); EV-014/015/016; off-site copy, key escrow, PITR absent) |
 | DIST-001 | Docker dev DB | R1 | IMPLEMENTED_UNVERIFIED |
 | DIST-002 | CI pipeline | R1 | IMPLEMENTED_UNVERIFIED |
 | DIST-003 | PDF / Excel export | R1 | PARTIAL (xlsx download checked; PDF only through the browser print dialog, not checked; Z-report EV-027; debts, receipts, schedule quality and other reports with xlsx export EV-036) |

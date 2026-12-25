@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class WaitlistTests(DentalisFactory f)
+public class WaitlistTests(TabassumFactory f)
 {
     [Fact]
     public async Task Waitlist_add_book_and_remove_flow()

@@ -9,7 +9,7 @@ Updated: 2026-12-25.
 1. Dentist review: education stages and texts (`frontend/src/features/education/`, `frontend/src/i18n/modules/education.ts`), 3D numbers (`docs/research/SOURCES.md`), starter document texts.
 2. Lawyer review of the starter consents; remove the draft line only after that.
 3. Native Tajik review, including the audit log names.
-4. Owner decision: commit the current work; trademark check for "NOBA".
+4. Owner decision: commit the current work; trademark check for "Tabassum".
 
 ## Known gaps in the new features
 5. Payroll: changing the basis from work to payments can count the same work twice, so the run shows a warning; a hard block needs invoice lines linked to plan works. No taxes.

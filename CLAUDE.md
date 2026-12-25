@@ -1,4 +1,4 @@
-# Dentalis OS Origins — project rules
+# Tabassum — project rules
 
 Independent dental platform (Dushanbe first, then Central Asia). **DentalLocal CRM is a separate product: never modify or merge it.**
 Respond to the user in Russian; code and identifiers in English. Global standard: `~/.claude/CLAUDE.md`.
@@ -11,14 +11,14 @@ Respond to the user in Russian; code and identifiers in English. Global standard
 ## Stack
 .NET 10, ASP.NET Core minimal APIs, EF Core + Npgsql, ASP.NET Identity (cookie + CSRF), PostgreSQL 17.
 React 19, TypeScript strict, Vite, Tailwind 4, Radix, TanStack Query/Table, RHF + Zod, i18next (ru/en/tg), ECharts.
-Layout: `src/Dentalis.{Domain,Application,Infrastructure,Api,Contracts}`, `frontend/`, `tests/{Unit,Integration,Architecture,Security,E2E}`.
+Layout: `src/Tabassum.{Domain,Application,Infrastructure,Api,Contracts}`, `frontend/`, `tests/{Unit,Integration,Architecture,Security,E2E}`.
 Modular monolith, Clean Architecture: Domain depends on nothing (enforced by `tests/Architecture`).
 
 ## Commands (verified 2026-12-18)
-- Build backend: `dotnet build Dentalis.slnx -m:1 -p:UseSharedCompilation=false` (≈4 min cold; the shared build server hangs on this machine).
-- Unit: `dotnet test tests/Unit/Dentalis.UnitTests.csproj`
-- Architecture: `dotnet test tests/Architecture/Dentalis.ArchitectureTests.csproj`
-- Integration (real PostgreSQL via Testcontainers, **Docker Desktop must be running**, ≈9 min): `dotnet test tests/Integration/Dentalis.IntegrationTests.csproj`
+- Build backend: `dotnet build Tabassum.slnx -m:1 -p:UseSharedCompilation=false` (≈4 min cold; the shared build server hangs on this machine).
+- Unit: `dotnet test tests/Unit/Tabassum.UnitTests.csproj`
+- Architecture: `dotnet test tests/Architecture/Tabassum.ArchitectureTests.csproj`
+- Integration (real PostgreSQL via Testcontainers, **Docker Desktop must be running**, ≈9 min): `dotnet test tests/Integration/Tabassum.IntegrationTests.csproj`
 - Frontend (in `frontend/`): `npm run build` (tsc + vite), `npm run lint`
 - Dev DB: `scripts/dev-init.ps1` (creates gitignored `.env`), `docker compose -f infrastructure/dev/docker-compose.yml up -d`, API: `scripts/dev-api.ps1` (http://localhost:5080), UI: `npm run dev` (http://localhost:5173).
 
@@ -35,3 +35,6 @@ Modular monolith, Clean Architecture: Domain depends on nothing (enforced by `te
 ## Docs map
 `docs/project/` spec, roadmap, requirements, state, next · `docs/architecture/` overview, DB, `DECISIONS/` ADRs · `docs/security/THREAT_MODEL.md` · `docs/design/DESIGN_SYSTEM.md` · `docs/research/` · `docs/audit/` baseline and evidence.
 Update `STATE.md`, `NEXT.md`, `REQUIREMENTS.md`, `EVIDENCE.md` at the end of every work session.
+
+## Naming note
+Project name is **Tabassum** (renamed from Dentalis, 2026-12-25). Code, namespaces, folders and UI use Tabassum. Runtime/data identifiers intentionally keep the old name to avoid losing local data: PostgreSQL DB/user `dentalis`, volume `dentalis-os-pgdata`, containers, compose project names, `DENTALIS_*` env vars and the `ConnectionStrings__Dentalis` key. Renaming them needs a separate data migration.

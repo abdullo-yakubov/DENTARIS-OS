@@ -1,7 +1,7 @@
-using Dentalis.Application.Services;
-using Dentalis.Domain.Scheduling;
+using Tabassum.Application.Scheduling;
+using Tabassum.Domain.Scheduling;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class BookingTests
 {

@@ -1,7 +1,7 @@
-using Dentalis.Application.Finance;
-using Dentalis.Domain.Finance;
+using Tabassum.Application.Finance;
+using Tabassum.Domain.Finance;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class PayrollCalculatorTests
 {

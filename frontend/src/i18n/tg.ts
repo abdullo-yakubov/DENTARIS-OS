@@ -1,7 +1,7 @@
 import type { Dict } from './ru'
 
 export const tg: Dict = {
-  app: { name: 'NOBA', tagline: 'Тартиби ноб дар клиника' },
+  app: { name: 'Tabassum', tagline: 'Клиника бо табассум' },
   common: {
     save: 'Захира кардан', cancel: 'Бекор кардан', create: 'Сохтан', search: 'Ҷустуҷӯ', loading: 'Бор мешавад…', retry: 'Такрор кардан',
     close: 'Пӯшидан', back: 'Бозгашт', next: 'Давом додан', yes: 'Ҳа', no: 'Не', actions: 'Амалҳо', required: 'Майдони ҳатмӣ',

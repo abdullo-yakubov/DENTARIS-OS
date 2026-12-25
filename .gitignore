@@ -20,3 +20,6 @@ test-results/
 *.key
 
 frontend/e2e-results/
+
+# Runtime file storage (local dev uploads); never commit
+/src/Tabassum.Api/storage/

@@ -1,7 +1,7 @@
-using Dentalis.Application.Documents;
-using Dentalis.Domain.Documents;
+using Tabassum.Application.Documents;
+using Tabassum.Domain.Documents;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class DocumentTests
 {
@@ -130,5 +130,5 @@ public class DocumentTests
     [InlineData("Patient: {{patient_name}}, {{today}}", false)]
     [InlineData("plan_items", false)]
     public void Clinical_placeholders_make_a_text_clinical(string body, bool expected) =>
-        Assert.Equal(expected, Dentalis.Application.Documents.DocumentRenderer.NeedsClinical(body));
+        Assert.Equal(expected, Tabassum.Application.Documents.DocumentRenderer.NeedsClinical(body));
 }

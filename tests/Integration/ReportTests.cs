@@ -2,16 +2,16 @@ using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Dentalis.Application.Scheduling;
-using Dentalis.Domain.Scheduling;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Application.Scheduling;
+using Tabassum.Domain.Scheduling;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class ReportTests(DentalisFactory f)
+public class ReportTests(TabassumFactory f)
 {
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Dushanbe");
     private static readonly string[] AllKeys = ["debts", "receipts", "revenue", "patients", "schedule", "funnel", "stock"];
@@ -20,10 +20,10 @@ public class ReportTests(DentalisFactory f)
     private static DateTimeOffset Local(DateOnly date, int hour, int minute = 0) => ClinicTime.ToUtc(date, new TimeOnly(hour, minute), Zone);
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
-    private async Task DbAsync(Func<DentalisDbContext, Task> action)
+    private async Task DbAsync(Func<TabassumDbContext, Task> action)
     {
         using var scope = f.Services.CreateScope();
-        await action(scope.ServiceProvider.GetRequiredService<DentalisDbContext>());
+        await action(scope.ServiceProvider.GetRequiredService<TabassumDbContext>());
     }
 
     private static async Task<Guid> InvoiceAsync(ApiClient c, Guid patient, decimal total)

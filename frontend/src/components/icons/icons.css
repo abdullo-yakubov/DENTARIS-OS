@@ -1,4 +1,4 @@
-/* NOBA icon motion. A part with .nb-m plays once while an interactive ancestor is
+/* Tabassum icon motion. A part with .nb-m plays once while an interactive ancestor is
    hovered / focus-visible, and loops when the icon has `animate`. Width and height
    are never set here, so utility classes keep sizing the svg. */
 

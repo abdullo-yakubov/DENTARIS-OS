@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Dentalis.SecurityTests;
+namespace Tabassum.SecurityTests;
 
 /// <summary>
 /// The real host in the Production environment with a connection string that points nowhere: every check here
@@ -140,7 +140,7 @@ public class PipelineTests(OfflineApi api) : IClassFixture<OfflineApi>
     {
         using var c = api.Client();
         var r = await c.GetAsync("/api/auth/csrf");
-        var cookie = Assert.Single(r.Headers.GetValues("Set-Cookie"), v => v.StartsWith("dentalis.csrf=", StringComparison.Ordinal)).ToLowerInvariant();
+        var cookie = Assert.Single(r.Headers.GetValues("Set-Cookie"), v => v.StartsWith("tabassum.csrf=", StringComparison.Ordinal)).ToLowerInvariant();
         Assert.Contains("httponly", cookie);
         Assert.Contains("samesite=strict", cookie);
         Assert.Contains("secure", cookie);

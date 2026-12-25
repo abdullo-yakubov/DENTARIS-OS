@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class DocumentTests(DentalisFactory f)
+public class DocumentTests(TabassumFactory f)
 {
     private const string Templates = "/api/document-templates";
 

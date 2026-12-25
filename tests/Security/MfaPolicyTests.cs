@@ -1,9 +1,9 @@
-using Dentalis.Api.Security;
-using Dentalis.Application.Abstractions;
-using Dentalis.Application.Services;
-using Dentalis.Domain.Security;
+using Tabassum.Api.Security;
+using Tabassum.Application.Abstractions;
+using Tabassum.Application.Security;
+using Tabassum.Domain.Security;
 
-namespace Dentalis.SecurityTests;
+namespace Tabassum.SecurityTests;
 
 public class MfaPolicyTests
 {

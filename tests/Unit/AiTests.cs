@@ -1,10 +1,10 @@
-using Dentalis.Application;
-using Dentalis.Application.Abstractions;
-using Dentalis.Application.Services;
-using Dentalis.Contracts;
-using Dentalis.Domain.Security;
+using Tabassum.Application;
+using Tabassum.Application.Abstractions;
+using Tabassum.Application.Ai;
+using Tabassum.Contracts;
+using Tabassum.Domain.Security;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class AiTests
 {

@@ -5,9 +5,9 @@ import { ru } from './ru'
 import { tg } from './tg'
 
 export const LANGS = [{ code: 'ru', label: 'Русский' }, { code: 'tg', label: 'Тоҷикӣ' }, { code: 'en', label: 'English' }] as const
-const KEY = 'dentalis.lang'
+const KEY = 'tabassum.lang'
 /** Set when the person chose a language by hand in this browser session. */
-const PICKED_KEY = 'dentalis.lang.picked'
+const PICKED_KEY = 'tabassum.lang.picked'
 
 export type LanguageCode = (typeof LANGS)[number]['code']
 

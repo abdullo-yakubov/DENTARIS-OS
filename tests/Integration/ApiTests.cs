@@ -1,14 +1,14 @@
 using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
-using Dentalis.Domain.Common;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Domain.Common;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class EndToEndTests(DentalisFactory f)
+public class EndToEndTests(TabassumFactory f)
 {
     [Fact]
     public async Task Health_endpoints_are_available_and_security_headers_present()
@@ -182,7 +182,7 @@ public class EndToEndTests(DentalisFactory f)
     public async Task Every_tenant_owned_entity_has_a_global_query_filter()
     {
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var missing = db.Model.GetEntityTypes()
             .Where(t => typeof(ITenantOwned).IsAssignableFrom(t.ClrType) && !t.GetDeclaredQueryFilters().Any())
             .Select(t => t.ClrType.Name).ToList();

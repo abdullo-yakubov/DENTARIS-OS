@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text.Json;
-using Dentalis.Application.Scheduling;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Application.Scheduling;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class PayrollTests(DentalisFactory f)
+public class PayrollTests(TabassumFactory f)
 {
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Dushanbe");
 
@@ -42,7 +42,7 @@ public class PayrollTests(DentalisFactory f)
         await c.Dentist.ReadAsync<JsonElement>(await c.Dentist.PostAsync($"{url}/{id}/items/{item}/complete"));
 
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var at = ClinicTime.ToUtc(LastMonthStart.AddDays(9), new TimeOnly(12, 0), Zone);
         await db.TreatmentPlanItems.IgnoreQueryFilters().Where(i => i.Id == item).ExecuteUpdateAsync(s => s.SetProperty(i => i.DoneAt, at));
     }

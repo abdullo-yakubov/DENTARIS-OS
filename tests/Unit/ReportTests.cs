@@ -1,9 +1,9 @@
 using System.IO.Compression;
-using Dentalis.Application.Export;
-using Dentalis.Application.Reports;
-using Dentalis.Application.Scheduling;
+using Tabassum.Application.Export;
+using Tabassum.Application.Reports;
+using Tabassum.Application.Scheduling;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class ReportTests
 {

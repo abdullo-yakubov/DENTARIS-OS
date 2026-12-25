@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
-using Dentalis.Application.Abstractions;
-using Dentalis.Infrastructure.Ai;
+using Tabassum.Application.Abstractions;
+using Tabassum.Infrastructure.Ai;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class AiTests(DentalisFactory f)
+public class AiTests(TabassumFactory f)
 {
     [Fact]
     public async Task Default_install_has_ai_off_status_reports_it_and_assist_is_404()

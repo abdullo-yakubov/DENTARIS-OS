@@ -1,9 +1,9 @@
-using Dentalis.Application;
-using Dentalis.Domain.Patients;
-using Dentalis.Domain.Scheduling;
-using Dentalis.Domain.Security;
+using Tabassum.Application;
+using Tabassum.Domain.Patients;
+using Tabassum.Domain.Scheduling;
+using Tabassum.Domain.Security;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class PermissionTests
 {

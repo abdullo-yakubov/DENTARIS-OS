@@ -2,10 +2,10 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class MfaTests(DentalisFactory f)
+public class MfaTests(TabassumFactory f)
 {
     /// <summary>RFC 6238 TOTP (SHA-1, 30 s, 6 digits) — independent of Identity so the test verifies real interoperability.</summary>
     private static string Totp(string base32, int stepOffset = 0)

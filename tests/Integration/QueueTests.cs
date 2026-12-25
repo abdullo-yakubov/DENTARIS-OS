@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class QueueTests(DentalisFactory f)
+public class QueueTests(TabassumFactory f)
 {
     private sealed record Visit(Guid PatientId, Guid AppointmentId);
 

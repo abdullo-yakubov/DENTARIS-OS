@@ -1,6 +1,6 @@
-using Dentalis.Api.Security;
+using Tabassum.Api.Security;
 
-namespace Dentalis.SecurityTests;
+namespace Tabassum.SecurityTests;
 
 public class RequestLogRedactionTests
 {

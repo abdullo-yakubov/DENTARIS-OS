@@ -1,6 +1,6 @@
-using Dentalis.Domain.Security;
+using Tabassum.Domain.Security;
 
-namespace Dentalis.SecurityTests;
+namespace Tabassum.SecurityTests;
 
 /// <summary>Snapshot of who may do what. A change here is a security decision and must be reviewed as one.</summary>
 public class PermissionMatrixTests

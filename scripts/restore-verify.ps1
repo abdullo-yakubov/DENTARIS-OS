@@ -16,7 +16,7 @@ foreach ($a in $manifest.artifacts) {
 }
 Write-Host 'Manifest hashes: OK'
 $sw = [Diagnostics.Stopwatch]::StartNew()   # RTO includes decryption
-$work = Join-Path ([IO.Path]::GetTempPath()) ("dentalis-dec-" + [guid]::NewGuid().ToString('N'))
+$work = Join-Path ([IO.Path]::GetTempPath()) ("tabassum-dec-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
 # Any terminating error: never leave decrypted patient data in %TEMP%.
 trap { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue; break }
@@ -46,7 +46,7 @@ foreach ($t in $tables) {
     if ($src -ne $dst) { $bad += "$t src=$src restored=$dst" }
 }
 # Files: extract archive to temp and confirm every stored file hash matches the DB's recorded SHA-256.
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("dentalis-restore-" + [guid]::NewGuid().ToString('N'))
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("tabassum-restore-" + [guid]::NewGuid().ToString('N'))
 Expand-Archive (Join-Path $work 'files.zip') $tmp -ErrorAction SilentlyContinue
 $files = 'select "StorageKey","Sha256" from "PatientFiles"' | docker exec -i $Container psql -U $DbUser -d $Scratch -At -F '|'   # stdin keeps the double quotes intact
 $missing = 0; $mismatch = 0; $n = 0

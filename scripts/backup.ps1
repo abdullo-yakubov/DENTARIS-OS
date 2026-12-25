@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $encrypt = [bool]$env:DENTALIS_BACKUP_KEY
 if (-not $encrypt -and -not $AllowUnencrypted) { throw 'DENTALIS_BACKUP_KEY is not set. Backups contain patient data and must be encrypted (node scripts/backup-crypt.mjs keygen). Use -AllowUnencrypted only for throwaway dev data.' }
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $StorageRoot) { $StorageRoot = Join-Path $root 'src/Dentalis.Api/storage/files' }
+if (-not $StorageRoot) { $StorageRoot = Join-Path $root 'src/Tabassum.Api/storage/files' }
 if (-not $OutRoot) { $OutRoot = Join-Path $root 'backups' }
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $dir = Join-Path $OutRoot $stamp

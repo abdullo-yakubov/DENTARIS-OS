@@ -1,6 +1,6 @@
-using Dentalis.Domain.Clinical;
+using Tabassum.Domain.Clinical;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class FdiTests
 {

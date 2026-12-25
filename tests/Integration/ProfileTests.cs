@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class ProfileTests(DentalisFactory f)
+public class ProfileTests(TabassumFactory f)
 {
     private static object Body(string fullName = "New Name", string? phone = "+992 (90) 123-45-67", string? color = "violet",
         string? language = "tg", string? workingSince = "2015-03-01", string? bio = "About me") =>

@@ -8,9 +8,9 @@ RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
 WORKDIR /src
-COPY Directory.Build.props Dentalis.slnx ./
+COPY Directory.Build.props Tabassum.slnx ./
 COPY src/ src/
-RUN dotnet publish src/Dentalis.Api/Dentalis.Api.csproj -c Release -o /out -p:UseAppHost=false
+RUN dotnet publish src/Tabassum.Api/Tabassum.Api.csproj -c Release -o /out -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS run
 WORKDIR /app
@@ -20,4 +20,4 @@ ENV ASPNETCORE_URLS=http://+:8080 DOTNET_EOL_NOLOGO=1 Storage__Root=/data/files
 RUN mkdir -p /data/files && chown -R $APP_UID /data
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "Dentalis.Api.dll"]
+ENTRYPOINT ["dotnet", "Tabassum.Api.dll"]

@@ -1,11 +1,11 @@
-using Dentalis.Api.Security;
+using Tabassum.Api.Security;
 using NetArchTest.Rules;
-using DomainMarker = Dentalis.Domain.Common.Entity;
-using AppMarker = Dentalis.Application.NotFoundException;
-using InfraMarker = Dentalis.Infrastructure.DependencyInjection;
-using ContractsMarker = Dentalis.Contracts.PatientDto;
+using DomainMarker = Tabassum.Domain.Common.Entity;
+using AppMarker = Tabassum.Application.NotFoundException;
+using InfraMarker = Tabassum.Infrastructure.DependencyInjection;
+using ContractsMarker = Tabassum.Contracts.PatientDto;
 
-namespace Dentalis.ArchitectureTests;
+namespace Tabassum.ArchitectureTests;
 
 public class LayerRules
 {
@@ -22,21 +22,21 @@ public class LayerRules
     }
 
     [Fact] public void Domain_is_independent() =>
-        AssertNoDependency(Domain, "Dentalis.Application", "Dentalis.Infrastructure", "Dentalis.Api", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql");
+        AssertNoDependency(Domain, "Tabassum.Application", "Tabassum.Infrastructure", "Tabassum.Api", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql");
 
     [Fact] public void Contracts_are_pure_dtos() =>
-        AssertNoDependency(Contracts, "Dentalis.Domain", "Dentalis.Application", "Dentalis.Infrastructure", "Dentalis.Api", "Microsoft.EntityFrameworkCore");
+        AssertNoDependency(Contracts, "Tabassum.Domain", "Tabassum.Application", "Tabassum.Infrastructure", "Tabassum.Api", "Microsoft.EntityFrameworkCore");
 
     [Fact] public void Application_does_not_depend_on_infrastructure_or_web() =>
-        AssertNoDependency(App, "Dentalis.Infrastructure", "Dentalis.Api", "Microsoft.AspNetCore", "Npgsql");
+        AssertNoDependency(App, "Tabassum.Infrastructure", "Tabassum.Api", "Microsoft.AspNetCore", "Npgsql");
 
     [Fact] public void Infrastructure_does_not_depend_on_api() =>
-        AssertNoDependency(Infra, "Dentalis.Api");
+        AssertNoDependency(Infra, "Tabassum.Api");
 
     [Fact] public void Api_does_not_use_dbcontext_directly_in_endpoints()
     {
-        var result = Types.InAssembly(Api).That().ResideInNamespace("Dentalis.Api.Endpoints")
-            .ShouldNot().HaveDependencyOn("Dentalis.Infrastructure.Persistence").GetResult();
+        var result = Types.InAssembly(Api).That().ResideInNamespace("Tabassum.Api.Endpoints")
+            .ShouldNot().HaveDependencyOn("Tabassum.Infrastructure.Persistence").GetResult();
         Assert.True(result.IsSuccessful, "Endpoints must go through Application services: " + string.Join(", ", result.FailingTypeNames ?? []));
     }
 }

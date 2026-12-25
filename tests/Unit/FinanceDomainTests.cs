@@ -1,6 +1,6 @@
-using Dentalis.Domain.Finance;
+using Tabassum.Domain.Finance;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class FinanceDomainTests
 {

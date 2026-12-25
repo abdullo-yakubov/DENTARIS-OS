@@ -1,7 +1,7 @@
 import type { Dict } from './ru'
 
 export const en: Dict = {
-  app: { name: 'NOBA', tagline: 'Clinic, in pure order.' },
+  app: { name: 'Tabassum', tagline: 'Your clinic, with a smile.' },
   common: {
     save: 'Save', cancel: 'Cancel', create: 'Create', search: 'Search', loading: 'Loading…', retry: 'Retry',
     close: 'Close', back: 'Back', next: 'Next', yes: 'Yes', no: 'No', actions: 'Actions', required: 'Required field',

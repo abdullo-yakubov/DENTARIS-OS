@@ -1,4 +1,4 @@
-# Build contracts for the NOBA round (2026-12-24)
+# Build contracts for the Tabassum round (2026-12-24)
 
 Read `docs/design/CONCEPT.md` first.
 
@@ -43,7 +43,7 @@ Semantic Tailwind tokens only (`bg-surface text-fg text-muted border-line text-b
 
 # Round 2 contracts (2026-12-25)
 
-Shared foundation is already written by the integrator and must not be edited by agents: entities (`OnlineBooking.cs`, `Documents.cs`, `Payroll.cs`), `Access.cs` (`payroll.read`, `payroll.manage`: Owner and Administrator only), `Abstractions.cs` (DbSets, `IPublicTenantScope`), `DentalisDbContext.cs` (mapping, immutability guards), the migration, `Program.cs`, `DependencyInjection.cs`, `App.tsx`, `AppShell.tsx`, `lib/auth.tsx`, `i18n/{ru,en,tg}.ts`.
+Shared foundation is already written by the integrator and must not be edited by agents: entities (`OnlineBooking.cs`, `Documents.cs`, `Payroll.cs`), `Access.cs` (`payroll.read`, `payroll.manage`: Owner and Administrator only), `Abstractions.cs` (DbSets, `IPublicTenantScope`), `TabassumDbContext.cs` (mapping, immutability guards), the migration, `Program.cs`, `DependencyInjection.cs`, `App.tsx`, `AppShell.tsx`, `lib/auth.tsx`, `i18n/{ru,en,tg}.ts`.
 Every list or report number must be explainable. Dates in the API: `yyyy-MM-dd` or ISO 8601 with offset. Enums are serialized as strings. Errors: `Application/Errors.cs` (validation 400 with `errors`, 403, 404, 409).
 
 ## Online booking API
@@ -81,12 +81,12 @@ Public (anonymous, `IPublicTenantScope`, unknown or disabled slug -> the same 40
 Same rules as rounds 1 and 2: agents write code only. No build, test, lint, server, docker, `dotnet ef`, npm, git writes, new dependencies, and no reading of `.env` or `secrets/`. Edit only the files you own. Anything needed in another file goes into the report as an exact snippet.
 
 ## Module skeleton (every module)
-- Persistence: `src/Dentalis.Infrastructure/Persistence/DentalisDbContext.{Module}.cs`, `public sealed partial class DentalisDbContext` (no constructor parameters) with the DbSets, `partial void Configure{Module}(ModelBuilder b)` and, where rows are immutable, `partial void Guard{Module}(EntityEntry entry)`. Hooks are declared in `DentalisDbContext.Modules.cs`.
-- Port: `src/Dentalis.Application/Abstractions/IAppDbContext.{Module}.cs`, `public partial interface IAppDbContext`.
+- Persistence: `src/Tabassum.Infrastructure/Persistence/TabassumDbContext.{Module}.cs`, `public sealed partial class TabassumDbContext` (no constructor parameters) with the DbSets, `partial void Configure{Module}(ModelBuilder b)` and, where rows are immutable, `partial void Guard{Module}(EntityEntry entry)`. Hooks are declared in `TabassumDbContext.Modules.cs`.
+- Port: `src/Tabassum.Application/Abstractions/IAppDbContext.{Module}.cs`, `public partial interface IAppDbContext`.
 - New columns on an existing entity are mapped in the owner module's `Configure{Module}`. SQL that EF cannot express (triggers, exclusion constraints, backfill) goes to `Persistence/Sql/{Module}Sql.cs` as `public static class {Module}Sql { public const string Up; public const string Down; }`. The integrator generates one migration and calls them.
-- DI: `src/Dentalis.Infrastructure/Modules/{Module}Module.cs`, `public static IServiceCollection Add{Module}Module(this IServiceCollection services, IConfiguration cfg)`.
-- API: `src/Dentalis.Api/Endpoints/{Module}Endpoints.cs`, `public static void Map{Module}Endpoints(this IEndpointRouteBuilder app)`.
-- DTOs: `src/Dentalis.Contracts/{Module}Dtos.cs`. Frontend types stay in the feature folder (`types.ts`); `lib/types.ts` changes only through the report.
+- DI: `src/Tabassum.Infrastructure/Modules/{Module}Module.cs`, `public static IServiceCollection Add{Module}Module(this IServiceCollection services, IConfiguration cfg)`.
+- API: `src/Tabassum.Api/Endpoints/{Module}Endpoints.cs`, `public static void Map{Module}Endpoints(this IEndpointRouteBuilder app)`.
+- DTOs: `src/Tabassum.Contracts/{Module}Dtos.cs`. Frontend types stay in the feature folder (`types.ts`); `lib/types.ts` changes only through the report.
 - Tests: `tests/Unit/{Module}Tests.cs`, `tests/Integration/{Module}Tests.cs` (with a tenant-isolation test for every new entity and a permission test for every endpoint group), Vitest next to the code.
 - Machine-readable errors: `throw new ConflictException(message, "area.reason")` (done by the integrator) becomes ProblemDetails `code`, `ApiError.code`, and `errorMessage` translates it from `<area>.codes.<reason>` in the i18n module of that area. Never compare English text.
 - A new enum value, DTO field or permission used by another module is announced in the report.

@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text.Json;
-using Dentalis.Application.Scheduling;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Application.Scheduling;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class AnalyticsTests(DentalisFactory f)
+public class AnalyticsTests(TabassumFactory f)
 {
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Dushanbe");
 
@@ -30,7 +30,7 @@ public class AnalyticsTests(DentalisFactory f)
         var justBefore = ClinicTime.ToUtc(first.AddDays(-1), new TimeOnly(23, 30), Zone);
         using (var scope = f.Services.CreateScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
             await db.Invoices.IgnoreQueryFilters().Where(x => x.Id == invoice).ExecuteUpdateAsync(s => s.SetProperty(x => x.IssuedAt, justAfter));
             await db.Payments.IgnoreQueryFilters().Where(x => x.InvoiceId == invoice && x.Amount == 30m).ExecuteUpdateAsync(s => s.SetProperty(x => x.CreatedAt, justBefore));
             await db.Payments.IgnoreQueryFilters().Where(x => x.InvoiceId == invoice && x.Amount == 50m).ExecuteUpdateAsync(s => s.SetProperty(x => x.CreatedAt, justAfter));

@@ -15,8 +15,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet build Dentalis.slnx -c Release
-      - run: dotnet test Dentalis.slnx -c Release --no-build   # Integration tests use Testcontainers (Docker is available on ubuntu-latest)
+      - run: dotnet build Tabassum.slnx -c Release
+      - run: dotnet test Tabassum.slnx -c Release --no-build   # Integration tests use Testcontainers (Docker is available on ubuntu-latest)
 
   frontend:
     runs-on: ubuntu-latest

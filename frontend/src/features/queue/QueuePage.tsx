@@ -17,7 +17,7 @@ import type { Queue, QueuePlace, QueueTicket, TicketState } from './types'
 
 type Action = 'call' | 'skip' | 'return' | 'start' | 'finish'
 
-const CHAIR_KEY = 'dentalis.queue.chair'
+const CHAIR_KEY = 'tabassum.queue.chair'
 const COLUMNS: { id: TicketState; states: TicketState[] }[] = [
   { id: 'Waiting', states: ['Waiting', 'Skipped'] },
   { id: 'Called', states: ['Called'] },

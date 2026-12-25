@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class ClinicalTests(DentalisFactory f)
+public class ClinicalTests(TabassumFactory f)
 {
-    private static async Task<(ApiClient Dentist, Guid Patient)> DentistWithPatientAsync(DentalisFactory f)
+    private static async Task<(ApiClient Dentist, Guid Patient)> DentistWithPatientAsync(TabassumFactory f)
     {
         var (owner, _) = await Seed.RegisterOwnerAsync(f);
         var patient = await Seed.CreatePatientAsync(owner);

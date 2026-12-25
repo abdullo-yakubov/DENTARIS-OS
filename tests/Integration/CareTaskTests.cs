@@ -1,16 +1,16 @@
 using System.Net;
 using System.Text.Json;
-using Dentalis.Application.Abstractions;
-using Dentalis.Application.Tasks;
-using Dentalis.Infrastructure.Modules;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Application.Abstractions;
+using Tabassum.Application.Tasks;
+using Tabassum.Infrastructure.Modules;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class CareTaskTests(DentalisFactory f)
+public class CareTaskTests(TabassumFactory f)
 {
     private sealed class OrgContext(Guid organizationId) : ITenantContext
     {
@@ -27,11 +27,11 @@ public class CareTaskTests(DentalisFactory f)
     private async Task RunEngineAsync(string tag, DateTimeOffset now)
     {
         using var scope = f.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<DbContextOptions<DentalisDbContext>>();
-        var shared = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var options = scope.ServiceProvider.GetRequiredService<DbContextOptions<TabassumDbContext>>();
+        var shared = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var org = await shared.Organizations.IgnoreQueryFilters().Where(o => o.Name == $"Org {tag}").Select(o => o.Id).SingleAsync();
         var clock = new FixedClock(now);
-        await using var db = new DentalisDbContext(options, new OrgContext(org), clock);
+        await using var db = new TabassumDbContext(options, new OrgContext(org), clock);
         await new CareTaskEngine(db, clock).RunAsync(org, CancellationToken.None);
     }
 
@@ -158,7 +158,7 @@ public class CareTaskTests(DentalisFactory f)
         Assert.Equal(new[] { "Created", "Started", "Completed" }, detail.GetProperty("history").EnumerateArray().Select(e => e.GetProperty("type").GetString()!).ToList());
 
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         await Assert.ThrowsAnyAsync<Exception>(() => db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM \"CareTaskEvents\" WHERE \"TaskId\" = {id}"));
     }
 

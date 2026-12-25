@@ -25,15 +25,12 @@ export function LogoMark({ size = 32, tile = true, mono = false, animated = fals
       {!mono && (
         <defs>
           <linearGradient id={`${id}t`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#17456b" /><stop offset="1" stopColor="#0a1d36" /></linearGradient>
-          <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="12" y1="8" x2="46" y2="58"><stop stopColor="#a5f5e6" /><stop offset="1" stopColor="#1fb5a6" /></linearGradient>
-          <linearGradient id={`${id}d`} gradientUnits="userSpaceOnUse" x1="22" y1="14" x2="42" y2="50">
-            <stop stopColor="#075e6b" stopOpacity=".55" /><stop offset=".5" stopColor="#075e6b" stopOpacity="0" /><stop offset="1" stopColor="#075e6b" stopOpacity=".55" />
-          </linearGradient>
+          <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="8" y1="17" x2="56" y2="48"><stop stopColor="#a5f5e6" /><stop offset="1" stopColor="#1fb5a6" /></linearGradient>
         </defs>
       )}
       {onTile && <rect className="logo-tile" width="64" height="64" rx="16" fill={url('t')} />}
       <path className="logo-shape" d={MARK_PATH} fill={mono ? 'currentColor' : url('m')} />
-      {!mono && <path className="logo-fold" d={DIAGONAL_PATH} fill={url('d')} />}
+      {!mono && <path className="logo-fold" d={DIAGONAL_PATH} fill="#fff" fillOpacity=".92" />}
       {animated && <path className="logo-line" d={MARK_PATH} pathLength={1} fill="none" stroke={mono ? 'currentColor' : '#a5f5e6'} strokeWidth="1.2" strokeLinejoin="round" />}
     </svg>
   )

@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* NOBA design tokens: Deep Navy / Clinical Teal / Medical Blue / Ice White */
+/* Tabassum design tokens: Deep Navy / Clinical Teal / Medical Blue / Ice White */
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
   --color-navy-950: #071426;

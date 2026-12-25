@@ -2,10 +2,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class ExportTests(DentalisFactory f)
+public class ExportTests(TabassumFactory f)
 {
     [Fact]
     public async Task Z_report_xlsx_contains_totals_escapes_content_and_is_tenant_isolated()

@@ -1,7 +1,7 @@
-using Dentalis.Domain.Messaging;
-using Dentalis.Domain.Scheduling;
+using Tabassum.Domain.Messaging;
+using Tabassum.Domain.Scheduling;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class QueueTests
 {

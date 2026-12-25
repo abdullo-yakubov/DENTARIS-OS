@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class OperationsTests(DentalisFactory f)
+public class OperationsTests(TabassumFactory f)
 {
     [Fact]
     public async Task Equipment_service_and_sterilization_journal()

@@ -2,10 +2,10 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class FileTests(DentalisFactory f)
+public class FileTests(TabassumFactory f)
 {
     private static byte[] Pdf(string marker) => Encoding.ASCII.GetBytes($"%PDF-1.4\n% {marker}\n%%EOF");
 
@@ -121,7 +121,7 @@ public class FileTests(DentalisFactory f)
         var marker = "tamper-" + Guid.NewGuid().ToString("N");
         var bytes = Pdf(marker);
         var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "Patient-Secret-Name.pdf"))).GetProperty("id").GetGuid();
-        var path = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => File.ReadAllBytes(x).AsSpan().SequenceEqual(bytes));
+        var path = Directory.EnumerateFiles(TabassumFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => File.ReadAllBytes(x).AsSpan().SequenceEqual(bytes));
         Assert.DoesNotContain(marker, path);
         File.WriteAllBytes(path, Pdf("TAMPERED"));
         Assert.Equal(HttpStatusCode.Conflict, (await o.GetAsync($"/api/patients/{p}/files/{id}/content")).StatusCode);
@@ -166,7 +166,7 @@ public class FileTests(DentalisFactory f)
         const string activeVar = "Storage__Encryption__ActiveKeyId";
         const string keyVar = "Storage__Encryption__Keys__test1";
         // Fixed, obviously fake test key.
-        var encrypted = new DentalisFactory(new()
+        var encrypted = new TabassumFactory(new()
         {
             [activeVar] = "test1",
             [keyVar] = Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray()),
@@ -178,11 +178,11 @@ public class FileTests(DentalisFactory f)
             var p = await Seed.CreatePatientAsync(o);
             var marker = "enc-" + Guid.NewGuid().ToString("N");
             var bytes = Pdf(marker);
-            Directory.CreateDirectory(DentalisFactory.StorageRoot);
-            var before = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).ToHashSet();
+            Directory.CreateDirectory(TabassumFactory.StorageRoot);
+            var before = Directory.EnumerateFiles(TabassumFactory.StorageRoot, "*", SearchOption.AllDirectories).ToHashSet();
             var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "a.pdf"))).GetProperty("id").GetGuid();
 
-            var path = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => !before.Contains(x));
+            var path = Directory.EnumerateFiles(TabassumFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => !before.Contains(x));
             var stored = File.ReadAllBytes(path);
             Assert.DoesNotContain(marker, Encoding.ASCII.GetString(stored));
             Assert.Equal("\0DNTLENC", Encoding.ASCII.GetString(stored, 0, 8));

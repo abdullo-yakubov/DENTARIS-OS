@@ -2,10 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class BookingTests(DentalisFactory f)
+public class BookingTests(TabassumFactory f)
 {
     private sealed record Clinic(ApiClient Owner, string Slug, Guid DentistId);
 

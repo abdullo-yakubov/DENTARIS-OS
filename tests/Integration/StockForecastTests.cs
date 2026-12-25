@@ -1,14 +1,14 @@
 using System.Net;
 using System.Text.Json;
-using Dentalis.Domain.Inventory;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Domain.Inventory;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class StockForecastTests(DentalisFactory f)
+public class StockForecastTests(TabassumFactory f)
 {
     private const string Url = "/api/inventory/forecast";
 
@@ -30,10 +30,10 @@ public class StockForecastTests(DentalisFactory f)
         Assert.Equal(HttpStatusCode.OK, (await c.PostAsync($"/api/inventory/items/{item}/issue", new { quantity = qty })).StatusCode);
 
     // The API stamps "now"; history and expiry are moved into the past directly in the test database.
-    private async Task WithDbAsync(Func<DentalisDbContext, Task> action)
+    private async Task WithDbAsync(Func<TabassumDbContext, Task> action)
     {
         using var scope = f.Services.CreateScope();
-        await action(scope.ServiceProvider.GetRequiredService<DentalisDbContext>());
+        await action(scope.ServiceProvider.GetRequiredService<TabassumDbContext>());
     }
 
     private Task BackdateIssuesAsync(Guid item, int days) => WithDbAsync(db => db.StockMovements.IgnoreQueryFilters()

@@ -8,8 +8,8 @@ export function downloadIcs({ uid, start, durationMinutes, title, description }:
   const from = new Date(start)
   const to = new Date(from.getTime() + durationMinutes * 60_000)
   const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dentalis//Booking//EN', 'BEGIN:VEVENT',
-    `UID:${uid}@dentalis-booking`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(to)}`,
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tabassum//Booking//EN', 'BEGIN:VEVENT',
+    `UID:${uid}@tabassum-booking`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(to)}`,
     `SUMMARY:${escapeText(title)}`, `DESCRIPTION:${escapeText(description)}`, 'STATUS:TENTATIVE',
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n')

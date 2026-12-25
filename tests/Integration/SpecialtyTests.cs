@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class SpecialtyTests(DentalisFactory f)
+public class SpecialtyTests(TabassumFactory f)
 {
     private sealed record Ctx(ApiClient Owner, ApiClient Dentist, Guid Patient)
     {

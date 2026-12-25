@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class CashTests(DentalisFactory f)
+public class CashTests(TabassumFactory f)
 {
     private static object Lines(decimal price) => new[] { new { description = "Consultation", quantity = 2m, unitPrice = price, tooth = (int?)null } };
 

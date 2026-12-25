@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
-const KEY = 'dentalis.theme'
+const KEY = 'tabassum.theme'
 const Ctx = createContext<{ mode: ThemeMode; resolved: 'light' | 'dark'; setMode: (m: ThemeMode) => void } | null>(null)
 
 const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches

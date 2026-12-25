@@ -1,13 +1,13 @@
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 /// <summary>The database itself refuses to rewrite history, whatever the application does.</summary>
 [Collection("api")]
-public class AuditImmutabilityTests(DentalisFactory f)
+public class AuditImmutabilityTests(TabassumFactory f)
 {
     [Theory]
     [InlineData("""UPDATE "AuditEntries" SET "Action" = 'tampered'""")]
@@ -17,7 +17,7 @@ public class AuditImmutabilityTests(DentalisFactory f)
     {
         await Seed.RegisterOwnerAsync(f); // guarantees at least one entry
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var before = await db.AuditEntries.IgnoreQueryFilters().CountAsync(a => a.Action != "tampered");
 
         var error = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync(sql));
@@ -32,7 +32,7 @@ public class AuditImmutabilityTests(DentalisFactory f)
     {
         await Seed.RegisterOwnerAsync(f);
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         await Assert.ThrowsAsync<PostgresException>(() => db.AuditEntries.IgnoreQueryFilters().ExecuteDeleteAsync());
     }
 }

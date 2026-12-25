@@ -4,7 +4,7 @@ Status: **PARTIAL**, checked 2026-12-24. Source: search extracts of public manua
 
 Rules: do not infer internals of closed products; marketing claims are not clinical evidence; do not copy code, models or branding.
 
-| System | Verified feature | Practical value | Limitation | Source | NOBA solution | Priority | Acceptance criterion |
+| System | Verified feature | Practical value | Limitation | Source | Tabassum solution | Priority | Acceptance criterion |
 |---|---|---|---|---|---|---|---|
 | Open Dental | ASAP list: patients who want an earlier visit, message and book from the list | A freed slot gets filled | | [ASAP List](https://www.opendental.com/manual/asaplist.html) | "Who can come?" next to the freed slot, ranked, with reasons | P1 | Candidates match dentist and dates; each has reasons |
 | Open Dental | Planned Appointment Tracker: planned treatment that was never scheduled | Agreed treatment does not get lost | A separate list to be reviewed regularly | [Tracker](https://www.opendental.com/manual/appttracker.html) | Accepted plan items offered in the same panel | P1 | Shown only with clinical access and without a future visit |

@@ -3,7 +3,7 @@
 Updated: 2026-12-25 · Next tasks: [NEXT.md](NEXT.md) · Evidence: [../audit/EVIDENCE.md](../audit/EVIDENCE.md)
 
 ## Current level
-Product display name is **NOBA**; code, namespaces, database and storage keys stay `Dentalis`. No trademark check.
+Product display name is **Tabassum**; code, namespaces, database and storage keys stay `Tabassum`. No trademark check.
 Level 01–03 (foundation): technical gate partially passed. Parts of later levels are built (see [REQUIREMENTS.md](REQUIREMENTS.md)). Nothing is medically or legally validated.
 
 ## Round 3 (2026-12-25, EV-036): last verified run
@@ -18,7 +18,7 @@ Level 01–03 (foundation): technical gate partially passed. Parts of later leve
 - Playwright 6/6 in Edge on a clean, separate database.
 
 ## Built in the 2026-12-24/25 rounds
-- NOBA brand, icon set, clock and date block, ru/tg/en text modules, 2D tooth chart, profiles for all roles, schedule load and waiting time, stock forecast (EV-030).
+- Tabassum brand, icon set, clock and date block, ru/tg/en text modules, 2D tooth chart, profiles for all roles, schedule load and waiting time, stock forecast (EV-030).
 - Online booking with staff confirmation (EV-031), printable documents and consents (EV-032), doctors' payroll (EV-033).
 - Patient education "what happens if you do not brush": own 3D animation, nine stages, narration and sound; public `/learn`, in-app `/education`; optional sound in the 3D viewer (EV-034).
 
@@ -36,5 +36,8 @@ First-run setup, login/CSRF/MFA, RBAC, users, patients, appointments, medical re
 - Write and cold-cache load tests NOT RUN.
 - The 2026-12-24/25 work, including round 3, is uncommitted.
 - In production the API should use a database role that does not own the tables: an owner can disable the append-only triggers.
-- `src/Dentalis.Api/storage` is not gitignored and four uploaded files are tracked in git; owner decision needed.
+- `src/Tabassum.Api/storage` is not gitignored and four uploaded files are tracked in git; owner decision needed.
 - EV-029 is referenced by older notes but has no entry in EVIDENCE.md.
+
+## Rename (2026-12-25)
+Проект переименован в Tabassum: папки, namespaces, DbContext, UI, новый логотип (улыбка). Application/Services разложен по feature-папкам. Технические идентификаторы БД/Docker/env сохранены (см. CLAUDE.md, Naming note).

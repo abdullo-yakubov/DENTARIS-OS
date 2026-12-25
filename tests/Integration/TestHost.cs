@@ -3,17 +3,17 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.PostgreSql;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 /// <summary>Real PostgreSQL (Testcontainers) + the real ASP.NET Core pipeline. No mocks.</summary>
-public sealed class DentalisFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class TabassumFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _pg = new PostgreSqlBuilder("postgres:17-alpine").WithDatabase("dentalis_test").Build();
     private readonly Dictionary<string, string> _settings;
-    public static readonly string StorageRoot = Path.Combine(Path.GetTempPath(), "dentalis-test-files-" + Guid.NewGuid().ToString("N"));
+    public static readonly string StorageRoot = Path.Combine(Path.GetTempPath(), "tabassum-test-files-" + Guid.NewGuid().ToString("N"));
 
-    public DentalisFactory() : this(new()) { }
-    internal DentalisFactory(Dictionary<string, string> overrides) => _settings = overrides;
+    public TabassumFactory() : this(new()) { }
+    internal TabassumFactory(Dictionary<string, string> overrides) => _settings = overrides;
 
     async Task IAsyncLifetime.InitializeAsync()
     {
@@ -108,7 +108,7 @@ public static class Seed
     /// <summary>UTC slot on a future day (explicit offset, independent of the machine time zone).</summary>
     public static DateTimeOffset Slot(int daysAhead, int hourUtc) => new(DateTime.UtcNow.Date.AddDays(daysAhead).AddHours(hourUtc), TimeSpan.Zero);
 
-    public static async Task<(ApiClient Client, string Email)> RegisterOwnerAsync(DentalisFactory f, string? tag = null)
+    public static async Task<(ApiClient Client, string Email)> RegisterOwnerAsync(TabassumFactory f, string? tag = null)
     {
         tag ??= Guid.NewGuid().ToString("N")[..8];
         var c = f.NewClient();
@@ -142,4 +142,4 @@ public static class Seed
 }
 
 [CollectionDefinition("api", DisableParallelization = true)]
-public sealed class ApiCollection : ICollectionFixture<DentalisFactory>;
+public sealed class ApiCollection : ICollectionFixture<TabassumFactory>;

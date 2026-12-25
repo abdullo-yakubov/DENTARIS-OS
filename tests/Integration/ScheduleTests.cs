@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class ScheduleTests(DentalisFactory f)
+public class ScheduleTests(TabassumFactory f)
 {
     // Default organization: Asia/Dushanbe (UTC+5), 09:00-18:00, so 04:00-13:00 UTC.
     private static string Day(DateTimeOffset slot) => slot.UtcDateTime.ToString("yyyy-MM-dd");

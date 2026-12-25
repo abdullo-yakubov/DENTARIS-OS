@@ -1,18 +1,18 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Dentalis.Application.Abstractions;
-using Dentalis.Application;
-using Dentalis.Domain.Common;
-using Dentalis.Domain.Messaging;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Application.Abstractions;
+using Tabassum.Application;
+using Tabassum.Domain.Common;
+using Tabassum.Domain.Messaging;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class PatientMergeTests(DentalisFactory f)
+public class PatientMergeTests(TabassumFactory f)
 {
     private async Task<(ApiClient Owner, Guid Master, Guid Merged)> TwoCardsAsync()
     {
@@ -193,7 +193,7 @@ public class PatientMergeTests(DentalisFactory f)
         var (o, master, merged) = await TwoCardsAsync();
         Guid refused = refusalOnMaster ? master : merged, agreed = refusalOnMaster ? merged : master;
         await using var scope = f.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var org = await db.Patients.IgnoreQueryFilters().Where(p => p.Id == master).Select(p => p.OrganizationId).SingleAsync();
         ConsentRecord Record(Guid patient, bool granted, int minutesAgo)
         {
@@ -218,7 +218,7 @@ public class PatientMergeTests(DentalisFactory f)
         var (o, master, merged) = await TwoCardsAsync();
         await o.ReadAsync<JsonElement>(await o.PostAsync("/api/patients/merge", Request(master, merged, await NumberAsync(o, master, merged))));
         await using var scope = f.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         var consent = ConsentRecord.Create(merged, MessageChannel.Sms, true, ConsentSource.Verbal, null, Guid.NewGuid(), DateTimeOffset.UtcNow);
         consent.OrganizationId = await db.Patients.IgnoreQueryFilters().Where(p => p.Id == master).Select(p => p.OrganizationId).SingleAsync();
         db.ConsentRecords.Add(consent);
@@ -236,7 +236,7 @@ public class PatientMergeTests(DentalisFactory f)
     public async Task Every_patient_scoped_entity_is_covered_by_the_merge()
     {
         await using var scope = f.Services.CreateAsyncScope();
-        var model = scope.ServiceProvider.GetRequiredService<DentalisDbContext>().Model;
+        var model = scope.ServiceProvider.GetRequiredService<TabassumDbContext>().Model;
         var covered = scope.ServiceProvider.GetRequiredService<IPatientRowStore>().EntityNames;
         var tenantTypes = model.GetEntityTypes()
             .Where(t => typeof(ITenantOwned).IsAssignableFrom(t.ClrType) && t.BaseType is null && !t.IsOwned() && t.GetTableName() is not null)

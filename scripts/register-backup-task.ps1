@@ -4,7 +4,7 @@
 # and must be stored separately from the backup folder (losing the key makes every backup unreadable).
 param(
     [int]$IntervalHours = 4,
-    [string]$TaskName = 'DentalisOS-Backup',
+    [string]$TaskName = 'TabassumOS-Backup',
     [switch]$Remove
 )
 $ErrorActionPreference = 'Stop'

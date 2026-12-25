@@ -10,7 +10,7 @@ Api ──► Application ──► Domain
 
 - **Domain**: entities, invariants (`Appointment` time/status rules), `ITenantOwned`, permissions/roles.
 - **Application**: services (`PatientService`, `AppointmentService`, `ClinicService`, `UserService`, `SetupService`, `AuditWriter`), abstractions (`IAppDbContext`, `ITenantContext`), errors.
-- **Infrastructure**: EF Core `DentalisDbContext` (global tenant query filters), Identity, migrations.
+- **Infrastructure**: EF Core `TabassumDbContext` (global tenant query filters), Identity, migrations.
 - **Api**: minimal-API endpoints, cookie auth + antiforgery, rate limiting, security headers, ProblemDetails exception handler, health checks (`ready` tag → database).
 
 Tenant isolation: every tenant-owned entity carries `OrganizationId`; a global query filter is derived from `ITenantContext` (claims). A test fails if an `ITenantOwned` entity lacks the filter.

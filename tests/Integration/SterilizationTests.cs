@@ -1,14 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Dentalis.Infrastructure.Persistence;
+using Tabassum.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class SterilizationTests(DentalisFactory f)
+public class SterilizationTests(TabassumFactory f)
 {
     private static async Task<Guid> IdAsync(ApiClient c, string url, object body)
     {
@@ -100,7 +100,7 @@ public class SterilizationTests(DentalisFactory f)
         await AssertCodeAsync(await owner.PostAsync($"/api/sterilization/uses/{use}/cancel", new { reason = "Again" }), "sterilization.already_cancelled");
 
         using var scope = f.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DentalisDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TabassumDbContext>();
         await Assert.ThrowsAnyAsync<Exception>(() => db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM \"SterilizationUses\" WHERE \"Id\" = {use}"));
     }
 

@@ -1,11 +1,11 @@
-using Dentalis.Application.Tasks;
-using Dentalis.Domain.Clinical;
-using Dentalis.Domain.Inventory;
-using Dentalis.Domain.Scheduling;
-using Dentalis.Domain.Security;
-using Dentalis.Domain.Tasks;
+using Tabassum.Application.Tasks;
+using Tabassum.Domain.Clinical;
+using Tabassum.Domain.Inventory;
+using Tabassum.Domain.Scheduling;
+using Tabassum.Domain.Security;
+using Tabassum.Domain.Tasks;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class CareTaskTests
 {

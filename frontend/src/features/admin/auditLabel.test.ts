@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { messages } from '@/i18n/modules/auditlog'
 import { auditActionKey } from './auditLabel'
 
-const sources = import.meta.glob<string>('../../../../src/Dentalis.{Application,Infrastructure}/**/*Service*.cs', { query: '?raw', import: 'default', eager: true })
+const sources = import.meta.glob<string>('../../../../src/Tabassum.{Application,Infrastructure}/**/*Service*.cs', { query: '?raw', import: 'default', eager: true })
 
 const literals = (pattern: RegExp) => [...new Set(Object.values(sources).flatMap((text) =>
   [...text.matchAll(/\b(?:Record|RecordAndSaveAsync|Audit)\(([^;]*);/g)].flatMap(([, args = '']) => [...args.matchAll(pattern)].map((m) => m[1] ?? ''))))]

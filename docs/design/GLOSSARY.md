@@ -59,7 +59,7 @@ Source of truth for terms in `frontend/src/i18n`. **Tajik wording has not been r
 
 ## Style rules
 
-- Brand: **NOBA** in all three languages. Taglines as in `CONCEPT.md`.
+- Brand: **Tabassum** in all three languages. Taglines as in `CONCEPT.md`.
 - One term for one thing; use the table.
 - Buttons start with a verb (ru infinitive, en imperative, tg «… кардан» or a verbal noun). Short standard nouns such as «Отмена», «Поиск» are fine.
 - Errors say what happened and what to do next.

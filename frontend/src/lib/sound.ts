@@ -1,7 +1,7 @@
 // Small sounds made with Web Audio: no audio files. A context is only created from a user gesture (`unlock`).
 
 export type SoundScope = 'learn' | 'viewer' | 'queue' | 'attention'
-const key = (scope: SoundScope) => `dentalis.sound.${scope}`
+const key = (scope: SoundScope) => `tabassum.sound.${scope}`
 
 export function readSound(scope: SoundScope, fallback: boolean): boolean {
   try { const v = localStorage.getItem(key(scope)); return v === null ? fallback : v === 'on' } catch { return fallback }

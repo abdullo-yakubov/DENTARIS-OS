@@ -1,6 +1,6 @@
-using Dentalis.Application.Inventory;
+using Tabassum.Application.Inventory;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class StockForecastTests
 {

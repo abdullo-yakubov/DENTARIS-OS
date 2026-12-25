@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 /// <summary>Negative-path security checks against the real pipeline (ASVS-oriented). Lives here until tests/Security gets its own host.</summary>
 [Collection("api")]
-public class SecurityTests(DentalisFactory f)
+public class SecurityTests(TabassumFactory f)
 {
     [Theory]
     [InlineData("/api/patients")]

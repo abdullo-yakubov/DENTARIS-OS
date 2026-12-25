@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class FacilityTests(DentalisFactory f)
+public class FacilityTests(TabassumFactory f)
 {
     private static async Task<Guid> ChairAsync(ApiClient owner, string name = "Chair 1")
     {

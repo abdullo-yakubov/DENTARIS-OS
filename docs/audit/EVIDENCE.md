@@ -4,7 +4,7 @@ Environment: Windows 11, .NET SDK 10.0.404, Node 22.22.0, npm 10.9.4, Docker Des
 
 | ID | Check | Command | Result |
 |---|---|---|---|
-| EV-001 | Backend build | `dotnet build Dentalis.slnx -m:1 -p:UseSharedCompilation=false` | **PASS** 0 warnings, 0 errors (3m38s) |
+| EV-001 | Backend build | `dotnet build Tabassum.slnx -m:1 -p:UseSharedCompilation=false` | **PASS** 0 warnings, 0 errors (3m38s) |
 | EV-002 | Frontend build + lint | `npm run build`; `npm run lint` | **PASS** (build fixed: `erasableSyntaxOnly`, Vite alias with a space in path, `manualChunks`); lint 0 errors, React-rule warnings remain |
 | EV-003 | Test suites | `dotnet test` per project | Architecture **PASS** 5/5 · Integration **PASS** 17/17 (real PostgreSQL, 8m49s) · Unit **PASS** 15/15 after fixing a flaky test (`End_must_follow_start` used `UtcNow` twice) |
 | EV-008 | Clinical slice (CLIN-003, DENT-001) | `dotnet test` Unit/Architecture/Integration, 2026-12-18 | **PASS** Unit 38/38 · Architecture 5/5 · Integration 21/21 (4 new: version immutability + amend, Administrator/Receptionist 403, tenant isolation, chart kinds + plan completion). Clinical dictionaries UNVALIDATED; no UI. |
@@ -134,8 +134,8 @@ Backend `tests/Integration/MfaTests.cs` 6/6 PASS (enable needs valid code; passw
 - NOT RUN: real API and database, existing Playwright specs, Firefox/Safari, a physical phone, screen reader. Delivery of `.bin` was checked only against the content-type list of ASP.NET static files, not by a request. No automated tests written, on the user's request.
 - Content is `UNVALIDATED`: numbers in `docs/research/SOURCES.md`, Tajik terms need a native dentist.
 
-## EV-030 — NOBA design round (CORE-004, DENT-002) (2026-12-24)
-- Display name and logo NOBA, own icon set, clock and date block, navigation by role, sign-in screens, ru/tg/en text modules, 2D tooth chart, profiles (`/api/profile`), schedule load and waiting time with slot and candidate suggestions, stock forecast.
+## EV-030 — Tabassum design round (CORE-004, DENT-002) (2026-12-24)
+- Display name and logo Tabassum, own icon set, clock and date block, navigation by role, sign-in screens, ru/tg/en text modules, 2D tooth chart, profiles (`/api/profile`), schedule load and waiting time with slot and candidate suggestions, stock forecast.
 - Results: see EV-035. Contracts: `docs/design/BUILD_CONTRACTS.md`.
 - NOT DONE: trademark check, native Tajik review.
 

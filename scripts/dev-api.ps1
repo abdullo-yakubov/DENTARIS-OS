@@ -8,4 +8,4 @@ Get-Content (Join-Path $root '.env') | Where-Object { $_ -match '^\s*[^#].*=' } 
 $port = if ($env:DENTALIS_API_PORT) { $env:DENTALIS_API_PORT } else { '5080' }
 $env:ASPNETCORE_URLS = "http://localhost:$port"
 $env:ASPNETCORE_ENVIRONMENT = "Development"   # dev only: allows non-HTTPS cookies on localhost
-dotnet run --project (Join-Path $root 'src/Dentalis.Api')
+dotnet run --project (Join-Path $root 'src/Tabassum.Api')

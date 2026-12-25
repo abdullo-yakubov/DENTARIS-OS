@@ -3,11 +3,11 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 /// <summary>MFA requirement enforced by the server, and the administrator reset of a second factor.</summary>
 [Collection("api")]
-public class SecurityPolicyTests(DentalisFactory f)
+public class SecurityPolicyTests(TabassumFactory f)
 {
     private static string Totp(string base32)
     {

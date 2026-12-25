@@ -12,4 +12,4 @@ $env:ConnectionStrings__Dentalis = $env:ConnectionStrings__Dentalis -replace 'Da
 $env:Security__ApiPermitPerMinute = '100000'
 $env:ASPNETCORE_URLS = 'http://localhost:5081'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
-dotnet run --project (Join-Path $root 'src/Dentalis.Api')
+dotnet run --project (Join-Path $root 'src/Tabassum.Api')

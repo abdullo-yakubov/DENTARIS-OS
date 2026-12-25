@@ -1,10 +1,10 @@
-# Product concept: NOBA
+# Product concept: Tabassum
 
-Status: working brand, chosen 2026-12-24. Only the display name changes; .NET namespaces, environment variables, storage keys and database names stay `Dentalis`.
+Status: working brand, chosen 2026-12-24. Only the display name changes; .NET namespaces, environment variables, storage keys and database names stay `Tabassum`.
 No trademark, domain or company-register check has been done. Do that before any public use.
 
 ## Name
-**NOBA** (Cyrillic: НОБА). Four letters, two open syllables, read the same in Russian, Tajik and English.
+**Tabassum** (Cyrillic: НОБА). Four letters, two open syllables, read the same in Russian, Tajik and English.
 - Tajik/Persian *ноб / ناب*: pure, unalloyed, choice. The name itself says "the best, without impurities".
 - Arabic *nāb* (plural *anyāb*): canine tooth. The dentist's own word is inside it.
 - Association, not an etymology claim: *навбат* (turn, appointment), the thing the product organises.

@@ -1,7 +1,7 @@
-using Dentalis.Application.Clinical;
-using Dentalis.Domain.Clinical.Specialty;
+using Tabassum.Application.Clinical;
+using Tabassum.Domain.Clinical.Specialty;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class SpecialtyTests
 {

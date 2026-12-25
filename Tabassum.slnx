@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tabassum.Api/Tabassum.Api.csproj" />
+    <Project Path="src/Tabassum.Application/Tabassum.Application.csproj" />
+    <Project Path="src/Tabassum.Contracts/Tabassum.Contracts.csproj" />
+    <Project Path="src/Tabassum.Domain/Tabassum.Domain.csproj" />
+    <Project Path="src/Tabassum.Infrastructure/Tabassum.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Architecture/">
+    <Project Path="tests/Architecture/Tabassum.ArchitectureTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Integration/">
+    <Project Path="tests/Integration/Tabassum.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Security/">
+    <Project Path="tests/Security/Tabassum.SecurityTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Unit/">
+    <Project Path="tests/Unit/Tabassum.UnitTests.csproj" />
+  </Folder>
+</Solution>

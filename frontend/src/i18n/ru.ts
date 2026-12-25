@@ -1,5 +1,5 @@
 export const ru = {
-  app: { name: 'NOBA', tagline: 'Чистый порядок в клинике' },
+  app: { name: 'Tabassum', tagline: 'Клиника с улыбкой' },
   common: {
     save: 'Сохранить', cancel: 'Отмена', create: 'Создать', search: 'Поиск', loading: 'Загрузка…', retry: 'Повторить',
     close: 'Закрыть', back: 'Назад', next: 'Далее', yes: 'Да', no: 'Нет', actions: 'Действия', required: 'Обязательное поле',

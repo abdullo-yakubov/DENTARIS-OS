@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class InventoryTests(DentalisFactory f)
+public class InventoryTests(TabassumFactory f)
 {
     private static async Task<Guid> ItemAsync(ApiClient c, decimal min = 5)
     {

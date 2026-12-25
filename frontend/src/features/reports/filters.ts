@@ -38,7 +38,7 @@ export function quickRange(period: QuickPeriod, today: Date): { from: string; to
 
 /** Saved filter sets hold only dates and options, never patient data. */
 export interface Preset { name: string; query: string }
-const storageKey = (report: string) => `dentalis.reports.presets.${report}`
+const storageKey = (report: string) => `tabassum.reports.presets.${report}`
 
 export function loadPresets(report: string): Preset[] {
   try {

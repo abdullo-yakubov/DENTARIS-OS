@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 
-namespace Dentalis.IntegrationTests;
+namespace Tabassum.IntegrationTests;
 
 [Collection("api")]
-public class TenantIsolationTests(DentalisFactory f)
+public class TenantIsolationTests(TabassumFactory f)
 {
     [Fact]
     public async Task Organization_B_cannot_see_or_touch_organization_A_data()
@@ -48,7 +48,7 @@ public class TenantIsolationTests(DentalisFactory f)
 }
 
 [Collection("api")]
-public class SchedulingConcurrencyTests(DentalisFactory f)
+public class SchedulingConcurrencyTests(TabassumFactory f)
 {
     [Fact]
     public async Task Overlapping_appointments_are_rejected_but_adjacent_ones_are_allowed()
@@ -101,7 +101,7 @@ public class RateLimitTests
     [Fact]
     public async Task Login_is_rate_limited_per_client()
     {
-        var factory = new DentalisFactory(new() { ["Security__AuthPermitPerMinute"] = "3" });
+        var factory = new TabassumFactory(new() { ["Security__AuthPermitPerMinute"] = "3" });
         await ((IAsyncLifetime)factory).InitializeAsync();
         try
         {
@@ -118,7 +118,7 @@ public class RateLimitTests
     [Fact]
     public async Task Every_api_request_counts_towards_the_general_limit()
     {
-        var factory = new DentalisFactory(new() { ["Security__ApiPermitPerMinute"] = "3" });
+        var factory = new TabassumFactory(new() { ["Security__ApiPermitPerMinute"] = "3" });
         await ((IAsyncLifetime)factory).InitializeAsync();
         try
         {

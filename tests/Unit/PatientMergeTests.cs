@@ -1,8 +1,8 @@
 using System.Text;
-using Dentalis.Application.Patients;
-using Dentalis.Domain.Patients;
+using Tabassum.Application.Patients;
+using Tabassum.Domain.Patients;
 
-namespace Dentalis.UnitTests;
+namespace Tabassum.UnitTests;
 
 public class DuplicateScoringTests
 {

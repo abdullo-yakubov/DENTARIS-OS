@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Dentalis.SecurityTests;
+namespace Tabassum.SecurityTests;
 
 /// <summary>
 /// Looks for literal credentials in committed configuration. Environment files are never opened.
@@ -28,7 +28,7 @@ public class CommittedSecretsTests
     private static string Root([System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {
         var dir = new FileInfo(source).Directory;
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Dentalis.slnx"))) dir = dir.Parent;
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Tabassum.slnx"))) dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("Repository root not found.");
     }
 
