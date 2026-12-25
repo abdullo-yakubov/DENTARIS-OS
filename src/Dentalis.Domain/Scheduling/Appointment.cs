@@ -17,6 +17,10 @@ public sealed class Appointment : Entity, ITenantOwned
     public AppointmentStatus Status { get; private set; } = AppointmentStatus.Scheduled;
     public string? Reason { get; set; }
     public string? CancellationReason { get; private set; }
+    /// <summary>First entry into Arrived / InProgress / Completed. Null when unknown (rows older than these columns).</summary>
+    public DateTimeOffset? ArrivedAt { get; private set; }
+    public DateTimeOffset? StartedAt { get; private set; }
+    public DateTimeOffset? CompletedAt { get; private set; }
 
     public bool IsActive => Status is not (AppointmentStatus.Cancelled or AppointmentStatus.NoShow);
 
@@ -34,11 +38,30 @@ public sealed class Appointment : Entity, ITenantOwned
         CancellationReason = reason;
     }
 
-    public void ChangeStatus(AppointmentStatus next)
+    /// <summary>Moves a visit that has not started. A new start time needs a new confirmation by the patient.</summary>
+    public void Reschedule(DateTimeOffset startsAt, DateTimeOffset endsAt, Guid dentistId, Guid? chairId)
+    {
+        if (Status is not (AppointmentStatus.Scheduled or AppointmentStatus.Confirmed))
+            throw new InvalidOperationException($"A visit in status {Status} cannot be moved.");
+        var previousStart = StartsAt;
+        SetTime(startsAt, endsAt);
+        DentistId = dentistId;
+        ChairId = chairId;
+        if (StartsAt == previousStart) return;
+        Status = AppointmentStatus.Scheduled;
+        // Timestamps (possible after a status was rolled back) belong to the old time.
+        ArrivedAt = StartedAt = CompletedAt = null;
+    }
+
+    public void ChangeStatus(AppointmentStatus next, DateTimeOffset? now = null)
     {
         if (Status is AppointmentStatus.Cancelled or AppointmentStatus.Completed or AppointmentStatus.NoShow)
             throw new InvalidOperationException($"Cannot change status from {Status}.");
         if (next == AppointmentStatus.Cancelled) throw new InvalidOperationException("Use Cancel with a reason.");
         Status = next;
+        var at = now?.ToUniversalTime();
+        if (next == AppointmentStatus.Arrived) ArrivedAt ??= at;
+        else if (next == AppointmentStatus.InProgress) StartedAt ??= at;
+        else if (next == AppointmentStatus.Completed) CompletedAt ??= at;
     }
 }

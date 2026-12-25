@@ -13,6 +13,9 @@
   <Folder Name="/tests/Integration/">
     <Project Path="tests/Integration/Dentalis.IntegrationTests.csproj" />
   </Folder>
+  <Folder Name="/tests/Security/">
+    <Project Path="tests/Security/Dentalis.SecurityTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Unit/">
     <Project Path="tests/Unit/Dentalis.UnitTests.csproj" />
   </Folder>

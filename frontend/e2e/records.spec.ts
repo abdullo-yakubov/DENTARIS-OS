@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { loginAndCreatePatient as openPatient, shot } from './helpers'
+import { loginAndCreatePatient as openPatient, openTab, shot } from './helpers'
 
 test('medical record: draft → approve → amend with reason keeps history', async ({ page }) => {
   await openPatient(page)
+  await openTab(page, 'Записи и файлы')
   await page.getByRole('button', { name: 'Новая запись' }).last().click()
   await page.getByLabel('Заголовок').fill('Осмотр E2E')
   await page.getByLabel('Содержание').fill('Тестовое содержание (не реальные данные)')
@@ -20,6 +21,7 @@ test('medical record: draft → approve → amend with reason keeps history', as
 
 test('payment reversal and void guard', async ({ page }) => {
   await openPatient(page)
+  await openTab(page, 'Счета')
   await page.getByRole('button', { name: 'Новый счёт' }).click()
   await page.getByLabel('Наименование').fill('Консультация')
   await page.getByLabel('Цена').fill('150')

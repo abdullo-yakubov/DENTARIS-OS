@@ -14,6 +14,7 @@ public sealed class AiService(AiOptions options, IAiProvider provider, IAuditWri
     {
         ["summarize"] = "Summarize the text between the markers in 2-4 plain sentences. Do not add facts, diagnoses or recommendations.",
         ["rephrase"] = "Rewrite the text between the markers in a clear, neutral clinical-administrative tone. Do not add or remove facts, diagnoses or recommendations.",
+        ["structure"] = "Arrange the dictated notes between the markers into short sections with plain headings in the language of the notes. Keep every fact and number exactly as written. Do not add facts, diagnoses, recommendations or empty sections.",
     };
 
     public AiStatusDto Status() => options.Enabled

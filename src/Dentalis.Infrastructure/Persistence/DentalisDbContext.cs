@@ -2,6 +2,7 @@ using Dentalis.Domain.Finance;
 using Dentalis.Application;
 using Dentalis.Application.Abstractions;
 using Dentalis.Domain.Clinical;
+using Dentalis.Domain.Documents;
 using Dentalis.Domain.Inventory;
 using Dentalis.Domain.Common;
 using Dentalis.Domain.Organizations;
@@ -16,7 +17,7 @@ using Npgsql;
 
 namespace Dentalis.Infrastructure.Persistence;
 
-public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> options, ITenantContext tenant, TimeProvider clock)
+public sealed partial class DentalisDbContext(DbContextOptions<DentalisDbContext> options, ITenantContext tenant, TimeProvider clock)
     : IdentityDbContext<AppUser, AppRole, Guid>(options), IAppDbContext
 {
     public DbSet<Organization> Organizations => Set<Organization>();
@@ -45,6 +46,13 @@ public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> option
     public DbSet<SterilizationCycle> SterilizationCycles => Set<SterilizationCycle>();
     public DbSet<LabOrder> LabOrders => Set<LabOrder>();
     public DbSet<Expense> Expenses => Set<Expense>();
+    public DbSet<OnlineBookingSettings> OnlineBookingSettings => Set<OnlineBookingSettings>();
+    public DbSet<BookingRequest> BookingRequests => Set<BookingRequest>();
+    public DbSet<DocumentTemplate> DocumentTemplates => Set<DocumentTemplate>();
+    public DbSet<PatientDocument> PatientDocuments => Set<PatientDocument>();
+    public DbSet<PayRule> PayRules => Set<PayRule>();
+    public DbSet<PayrollRun> PayrollRuns => Set<PayrollRun>();
+    public DbSet<PayrollLine> PayrollLines => Set<PayrollLine>();
 
     /// <summary>Referenced by global query filters; evaluated per context instance. Guid.Empty matches nothing.</summary>
     private Guid CurrentOrganizationId => tenant.OrganizationId ?? Guid.Empty;
@@ -61,6 +69,12 @@ public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> option
         b.Entity<AppUser>(e =>
         {
             e.Property(x => x.FullName).HasMaxLength(200);
+            e.Property(x => x.JobTitle).HasMaxLength(100);
+            e.Property(x => x.Specialization).HasMaxLength(100);
+            e.Property(x => x.Phone).HasMaxLength(40);
+            e.Property(x => x.Bio).HasMaxLength(1000);
+            e.Property(x => x.Color).HasMaxLength(16);
+            e.Property(x => x.Language).HasMaxLength(5);
             e.HasIndex(x => x.OrganizationId);
         });
 
@@ -366,7 +380,101 @@ public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> option
             e.HasIndex(x => new { x.OrganizationId, x.Status, x.DueOn });
             e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
         });
+        b.Entity<OnlineBookingSettings>(e =>
+        {
+            e.Property<uint>("xmin").IsRowVersion();
+            e.Property(x => x.Slug).HasMaxLength(60);
+            e.Property(x => x.Message).HasMaxLength(500);
+            e.HasIndex(x => x.Slug).IsUnique();
+            e.HasIndex(x => x.OrganizationId).IsUnique();
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<BookingRequest>(e =>
+        {
+            e.Property<uint>("xmin").IsRowVersion();
+            e.Property(x => x.LastName).HasMaxLength(100);
+            e.Property(x => x.FirstName).HasMaxLength(100);
+            e.Property(x => x.Phone).HasMaxLength(40);
+            e.Property(x => x.PhoneDigits).HasMaxLength(20);
+            e.Property(x => x.Comment).HasMaxLength(300);
+            e.Property(x => x.Reference).HasMaxLength(16);
+            e.Property(x => x.DeclineReason).HasMaxLength(500);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.HasOne<Patient>().WithMany().HasForeignKey(x => x.PatientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Appointment>().WithMany().HasForeignKey(x => x.AppointmentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.OrganizationId, x.Status, x.StartsAt });
+            e.HasIndex(x => new { x.OrganizationId, x.PhoneDigits, x.CreatedAt });
+            e.HasIndex(x => new { x.OrganizationId, x.Reference }).IsUnique();
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<DocumentTemplate>(e =>
+        {
+            e.Property<uint>("xmin").IsRowVersion();
+            e.Ignore(x => x.IsApproved);
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.Property(x => x.Body).HasMaxLength(DocumentTemplate.MaxBody);
+            e.Property(x => x.Language).HasMaxLength(2);
+            e.Property(x => x.StarterKey).HasMaxLength(60);
+            e.HasIndex(x => new { x.OrganizationId, x.StarterKey, x.Language }).IsUnique();
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<PatientDocument>(e =>
+        {
+            e.Property<uint>("xmin").IsRowVersion();
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.Property(x => x.Language).HasMaxLength(2);
+            e.Property(x => x.SignedBy).HasMaxLength(200);
+            e.Property(x => x.VoidReason).HasMaxLength(500);
+            e.HasOne<Patient>().WithMany().HasForeignKey(x => x.PatientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<DocumentTemplate>().WithMany().HasForeignKey(x => x.TemplateId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TreatmentPlan>().WithMany().HasForeignKey(x => x.PlanId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.OrganizationId, x.PatientId, x.CreatedAt });
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<PayRule>(e =>
+        {
+            e.Property(x => x.Percent).HasPrecision(5, 2);
+            e.Property(x => x.FixedAmount).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.OrganizationId, x.UserId, x.EffectiveFrom }).IsUnique();
+            e.ToTable(t => t.HasCheckConstraint("ck_pay_rules_range", "\"Percent\" BETWEEN 0 AND 100 AND \"FixedAmount\" >= 0"));
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<PayrollRun>(e =>
+        {
+            e.Property<uint>("xmin").IsRowVersion();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.CloseReason).HasMaxLength(500);
+            e.HasIndex(x => new { x.OrganizationId, x.PeriodStart });
+            e.ToTable(t => t.HasCheckConstraint("ck_payroll_runs_period", "\"PeriodEnd\" >= \"PeriodStart\""));
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        b.Entity<PayrollLine>(e =>
+        {
+            e.Ignore(x => x.Signed);
+            e.Property(x => x.EmployeeName).HasMaxLength(200);
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.Property(x => x.BaseAmount).HasPrecision(18, 2);
+            e.Property(x => x.Percent).HasPrecision(5, 2);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasOne<PayrollRun>().WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.OrganizationId, x.RunId });
+            e.ToTable(t => t.HasCheckConstraint("ck_payroll_lines_amount", "\"Amount\" >= 0"));
+            e.HasQueryFilter(x => x.OrganizationId == CurrentOrganizationId);
+        });
+        ConfigureModules(b);
     }
+
+    /// <summary>The only fields of an issued document that may change after it was created.</summary>
+    private static readonly HashSet<string> DocumentMarks =
+    [
+        nameof(PatientDocument.Status), nameof(PatientDocument.SignedBy), nameof(PatientDocument.SignedAt), nameof(PatientDocument.SignatureRecordedById),
+        nameof(PatientDocument.VoidReason), nameof(PatientDocument.VoidedById), nameof(PatientDocument.VoidedAt), nameof(Entity.UpdatedAt),
+    ];
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default) => SaveCoreAsync(ct);
 
@@ -421,6 +529,27 @@ public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> option
                 throw new InvalidOperationException("Stock records are never deleted.");
             if (entry.Entity is MedicalRecord or ToothEntry or PatientFile or HealthItem or TreatmentPlan or Room or Chair or WaitlistEntry && entry.State == EntityState.Deleted)
                 throw new InvalidOperationException("Clinical records are never deleted.");
+            if (entry.Entity is DocumentTemplate or BookingRequest or Dentalis.Domain.Scheduling.OnlineBookingSettings && entry.State == EntityState.Deleted)
+                throw new InvalidOperationException("Form templates and booking requests are never deleted.");
+            // An issued document is a snapshot of what the patient was given: only its signature and void marks may be added.
+            if (entry.Entity is PatientDocument && entry.State is EntityState.Modified or EntityState.Deleted
+                && (entry.State == EntityState.Deleted
+                    || entry.OriginalValues.GetValue<DocumentStatus>(nameof(PatientDocument.Status)) == DocumentStatus.Voided
+                    || entry.Properties.Any(p => p.IsModified && !DocumentMarks.Contains(p.Metadata.Name))
+                    || (entry.OriginalValues.GetValue<DocumentStatus>(nameof(PatientDocument.Status)) == DocumentStatus.Signed && ((PatientDocument)entry.Entity).Status != DocumentStatus.Voided)))
+                throw new InvalidOperationException("An issued document is immutable; void it and issue a new one.");
+            if (entry.Entity is PayRule && entry.State is EntityState.Modified or EntityState.Deleted)
+                throw new InvalidOperationException("Pay terms are append-only.");
+            if (entry.Entity is PayrollRun run && entry.State is EntityState.Modified or EntityState.Deleted)
+            {
+                var was = entry.OriginalValues.GetValue<PayrollStatus>(nameof(PayrollRun.Status));
+                if (entry.State == EntityState.Deleted || was is PayrollStatus.Reversed or PayrollStatus.Discarded || (was == PayrollStatus.Posted && run.Status != PayrollStatus.Reversed))
+                    throw new InvalidOperationException("A posted payroll is immutable; reverse it with a reason.");
+            }
+            if (entry.Entity is PayrollLine line && entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
+                && Set<PayrollRun>().IgnoreQueryFilters().AsNoTracking().Any(r => r.Id == line.RunId && r.Status != PayrollStatus.Draft))
+                throw new InvalidOperationException("Lines of a posted or closed payroll are immutable.");
+            GuardModules(entry);
         }
         try { return await base.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { throw new ConflictException("The record was modified by another user. Reload and retry."); }
@@ -428,7 +557,9 @@ public sealed class DentalisDbContext(DbContextOptions<DentalisDbContext> option
         {
             throw pg.SqlState switch
             {
+                PostgresErrorCodes.ExclusionViolation when pg.ConstraintName == "ex_payroll_runs_period" => new ConflictException("Another payroll already covers part of this period.", "payroll.overlap"),
                 PostgresErrorCodes.ExclusionViolation => new ConflictException("The time slot is already booked for this dentist, patient or chair."),
+                PostgresErrorCodes.CheckViolation when pg.ConstraintName == "ck_patient_not_merged" => new ConflictException("This card was merged into another one.", "merge.card_merged"),
                 PostgresErrorCodes.UniqueViolation => new ConflictException("A record with the same unique value already exists."),
                 _ => ex,
             };

@@ -1,0 +1,13 @@
+/* A named page, so that other printable screens keep their own margins. */
+@page report { size: A4 landscape; margin: 12mm; }
+
+@media print {
+  .report-sheet { page: report; }
+  .report-sheet, .report-sheet * { color: #000 !important; box-shadow: none !important; }
+  .report-sheet .card-glass { background: #fff !important; border: 1px solid #bbb !important; backdrop-filter: none !important; }
+  .report-sheet thead { display: table-header-group; }
+  .report-sheet tr { break-inside: avoid; page-break-inside: avoid; }
+  .report-sheet .report-scroll { overflow: visible !important; }
+  /* Heat-map shading must survive the printer's "no background" default. */
+  .report-sheet .report-heat { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

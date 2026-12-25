@@ -1,4 +1,5 @@
 using Dentalis.Application.Abstractions;
+using Dentalis.Application.Scheduling;
 using Dentalis.Contracts;
 using Dentalis.Domain.Scheduling;
 using Dentalis.Domain.Security;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dentalis.Application.Services;
 
-public sealed class AppointmentService(IAppDbContext db, IUserDirectory users, ITenantContext tenant, IAuditWriter audit, TimeProvider clock)
+public sealed class AppointmentService(IAppDbContext db, IUserDirectory users, ITenantContext tenant, IAuditWriter audit, TimeProvider clock, QueueService queue)
 {
     public const int MaxRangeDays = 62;
 
@@ -27,26 +28,31 @@ public sealed class AppointmentService(IAppDbContext db, IUserDirectory users, I
 
     public async Task<AppointmentDto> CreateAsync(CreateAppointmentRequest r, CancellationToken ct)
     {
-        new Validator()
-            .Check(r.DurationMinutes is >= 5 and <= 480, nameof(r.DurationMinutes), "Between 5 and 480.")
-            .Optional(r.Reason, nameof(r.Reason), 500)
-            .Check(r.StartsAt > clock.GetUtcNow().AddYears(-1) && r.StartsAt < clock.GetUtcNow().AddYears(3), nameof(r.StartsAt), "Out of allowed range.")
-            .ThrowIfInvalid();
+        ValidateTime(r.StartsAt, r.DurationMinutes).Optional(r.Reason, nameof(r.Reason), 500).ThrowIfInvalid();
         var org = tenant.RequireOrganization();
         var patient = await db.Patients.AsNoTracking().SingleOrDefaultAsync(p => p.Id == r.PatientId && !p.IsArchived, ct)
             ?? throw new ValidationFailedException(new Dictionary<string, string[]> { [nameof(r.PatientId)] = ["Patient not found."] });
-        var dentist = await users.FindAsync(org, r.DentistId, ct);
-        if (dentist is null || !dentist.IsActive || !dentist.Roles.Any(x => x is RoleNames.Dentist or RoleNames.Owner))
-            throw new ValidationFailedException(new Dictionary<string, string[]> { [nameof(r.DentistId)] = ["Dentist not found."] });
-
-        if (r.ChairId is { } chairId && !await db.Chairs.AnyAsync(c => c.Id == chairId && c.IsActive, ct))
-            throw new ValidationFailedException(new Dictionary<string, string[]> { [nameof(r.ChairId)] = ["Chair not found."] });
+        var dentist = await RequireDentistAndChairAsync(org, r.DentistId, r.ChairId, ct);
 
         var a = new Appointment { ClinicId = patient.ClinicId, ChairId = r.ChairId, PatientId = patient.Id, DentistId = dentist.Id, Reason = r.Reason?.Trim() };
         a.SetTime(r.StartsAt, r.StartsAt.AddMinutes(r.DurationMinutes));
         db.Appointments.Add(a);
         audit.Record("appointment.created", nameof(Appointment), a.Id.ToString());
         await db.SaveChangesAsync(ct); // overlap is rejected atomically by a PostgreSQL exclusion constraint -> ConflictException
+        return Map(a, $"{patient.LastName} {patient.FirstName}", dentist.FullName);
+    }
+
+    public async Task<AppointmentDto> RescheduleAsync(Guid id, RescheduleAppointmentRequest r, CancellationToken ct)
+    {
+        ValidateTime(r.StartsAt, r.DurationMinutes).ThrowIfInvalid();
+        var org = tenant.RequireOrganization();
+        var a = await db.Appointments.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
+        var dentist = await RequireDentistAndChairAsync(org, r.DentistId, r.ChairId, ct);
+        try { a.Reschedule(r.StartsAt, r.StartsAt.AddMinutes(r.DurationMinutes), dentist.Id, r.ChairId); }
+        catch (InvalidOperationException e) { throw new ConflictException(e.Message); }
+        var patient = await db.Patients.AsNoTracking().SingleAsync(p => p.Id == a.PatientId, ct);
+        audit.Record("appointment.rescheduled", nameof(Appointment), id.ToString());
+        await db.SaveChangesAsync(ct); // overlap -> ConflictException, as in CreateAsync
         return Map(a, $"{patient.LastName} {patient.FirstName}", dentist.FullName);
     }
 
@@ -64,9 +70,26 @@ public sealed class AppointmentService(IAppDbContext db, IUserDirectory users, I
         if (!Enum.TryParse<AppointmentStatus>(status, true, out var next))
             throw new ValidationFailedException(new Dictionary<string, string[]> { ["status"] = ["Invalid status."] });
         var a = await db.Appointments.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
-        try { a.ChangeStatus(next); } catch (InvalidOperationException e) { throw new ConflictException(e.Message); }
+        try { a.ChangeStatus(next, clock.GetUtcNow()); } catch (InvalidOperationException e) { throw new ConflictException(e.Message); }
         audit.Record($"appointment.status:{next}", nameof(Appointment), id.ToString());
         await db.SaveChangesAsync(ct);
+        // The waiting-room screen must show the ticket even when nobody has the queue page open.
+        if (next == AppointmentStatus.Arrived) await queue.EnsureTicketsAsync(ct);
+    }
+
+    private Validator ValidateTime(DateTimeOffset startsAt, int durationMinutes) =>
+        new Validator()
+            .Check(durationMinutes is >= 5 and <= 480, nameof(CreateAppointmentRequest.DurationMinutes), "Between 5 and 480.")
+            .Check(startsAt > clock.GetUtcNow().AddYears(-1) && startsAt < clock.GetUtcNow().AddYears(3), nameof(CreateAppointmentRequest.StartsAt), "Out of allowed range.");
+
+    private async Task<UserRecord> RequireDentistAndChairAsync(Guid organizationId, Guid dentistId, Guid? chairId, CancellationToken ct)
+    {
+        var dentist = await users.FindAsync(organizationId, dentistId, ct);
+        if (dentist is null || !DentistRule.IsBookable(dentist))
+            throw new ValidationFailedException(new Dictionary<string, string[]> { [nameof(CreateAppointmentRequest.DentistId)] = ["Dentist not found."] });
+        if (chairId is { } id && !await db.Chairs.AnyAsync(c => c.Id == id && c.IsActive, ct))
+            throw new ValidationFailedException(new Dictionary<string, string[]> { [nameof(CreateAppointmentRequest.ChairId)] = ["Chair not found."] });
+        return dentist;
     }
 
     private static AppointmentDto Map(Appointment a, string patient, string dentist) =>

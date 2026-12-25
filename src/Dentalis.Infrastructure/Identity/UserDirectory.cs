@@ -53,6 +53,24 @@ public sealed class UserDirectory(UserManager<AppUser> users, DentalisDbContext 
         await users.UpdateSecurityStampAsync(u);
     }
 
+    public async Task<UserProfileRecord?> FindProfileAsync(Guid organizationId, Guid userId, CancellationToken ct)
+    {
+        var u = await users.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == userId && x.OrganizationId == organizationId, ct);
+        return u is null ? null : new UserProfileRecord(await ToRecordAsync(u),
+            new ProfileFields(u.JobTitle, u.Specialization, u.Phone, u.Bio, u.Color, u.Language, u.WorkingSince), u.TwoFactorEnabled, u.CreatedAt);
+    }
+
+    public async Task UpdateProfileAsync(Guid organizationId, Guid userId, string fullName, ProfileFields fields, CancellationToken ct)
+    {
+        var u = await users.Users.SingleOrDefaultAsync(x => x.Id == userId && x.OrganizationId == organizationId, ct)
+            ?? throw new NotFoundException();
+        u.FullName = fullName;
+        u.JobTitle = fields.JobTitle; u.Specialization = fields.Specialization; u.Phone = fields.Phone;
+        u.Bio = fields.Bio; u.Color = fields.Color; u.Language = fields.Language; u.WorkingSince = fields.WorkingSince;
+        var res = await users.UpdateAsync(u);
+        if (!res.Succeeded) throw Fail(res);
+    }
+
     private async Task<UserRecord> ToRecordAsync(AppUser u) =>
         new(u.Id, u.Email ?? string.Empty, u.FullName, [.. await users.GetRolesAsync(u)], u.IsActive);
 

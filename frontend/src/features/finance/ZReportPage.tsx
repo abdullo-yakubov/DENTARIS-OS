@@ -1,21 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
-import { Printer } from 'lucide-react'
+import { Printer } from '@/components/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { Button, ErrorState, PageHeader, Skeleton } from '@/components/ui/primitives'
 import { get } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
+import { useFormat } from '@/lib/format'
 
 interface Shift {
   id: string; openedAt: string; openingAmount: number; closedAt: string | null; expectedAmount: number | null; countedAmount: number | null
   difference: number | null; cashIn: number; cashOut: number; note: string | null
 }
 interface Expense { id: string; category: string; amount: number; method: string; spentAt: string; description: string; shiftId: string | null; voided: boolean }
-const money = (v: number | null) => (v ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** Printable Z-report: "Print / Save as PDF" uses the browser, so Cyrillic and Tajik text render with system fonts. */
 export function ZReportPage() {
   const { t } = useTranslation()
+  const format = useFormat()
+  const { dateTime } = format
+  const money = (v: number | null) => format.money(v ?? 0)
   const { id } = useParams()
   const shifts = useQuery({ queryKey: ['cash', 'shifts'], queryFn: () => get<Shift[]>('/api/cash/shifts') })
   const expenses = useQuery({ queryKey: ['cash', 'expenses'], queryFn: () => get<Expense[]>('/api/cash/expenses') })
@@ -27,8 +30,8 @@ export function ZReportPage() {
   const rows = (expenses.data ?? []).filter((e) => e.shiftId === shift.id && !e.voided)
 
   const lines: [string, string][] = [
-    [t('cash.opened'), new Date(shift.openedAt).toLocaleString()],
-    [t('cash.closedAt'), shift.closedAt ? new Date(shift.closedAt).toLocaleString() : '—'],
+    [t('cash.opened'), dateTime(shift.openedAt)],
+    [t('cash.closedAt'), shift.closedAt ? dateTime(shift.closedAt) : '—'],
     [t('cash.opening'), money(shift.openingAmount)], [t('cash.cashIn'), money(shift.cashIn)], [t('cash.cashOut'), money(shift.cashOut)],
     [t('cash.expected'), money(shift.expectedAmount)], [t('cash.counted'), shift.countedAmount == null ? '—' : money(shift.countedAmount)],
     [t('cash.difference'), shift.difference == null ? '—' : money(shift.difference)],
@@ -50,7 +53,7 @@ export function ZReportPage() {
         <h3 className="mb-2 mt-6 font-semibold">{t('cash.expenses')}</h3>
         {rows.length === 0 ? <p className="text-sm text-muted">{t('cash.noExpenses')}</p> : (
           <table className="w-full text-sm">
-            <tbody>{rows.map((e) => (<tr key={e.id} className="border-t border-line"><td className="py-1">{new Date(e.spentAt).toLocaleString()}</td><td>{t(`cash.categories.${e.category}`)}</td><td>{e.description}</td><td className="text-right tabular-nums">{money(e.amount)}</td></tr>))}</tbody>
+            <tbody>{rows.map((e) => (<tr key={e.id} className="border-t border-line"><td className="py-1">{dateTime(e.spentAt)}</td><td>{t(`cash.categories.${e.category}`)}</td><td>{e.description}</td><td className="text-right tabular-nums">{money(e.amount)}</td></tr>))}</tbody>
           </table>
         )}
         <div className="mt-10 grid grid-cols-2 gap-8 text-sm"><div className="border-t border-black pt-1">{t('cash.cashier')}</div><div className="border-t border-black pt-1">{t('cash.manager')}</div></div>

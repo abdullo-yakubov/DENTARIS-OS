@@ -125,3 +125,59 @@ Backend `tests/Integration/MfaTests.cs` 6/6 PASS (enable needs valid code; passw
 - `ExportTests` 1/1 PASS: totals present, hostile description escaped and XML well-formed, unknown id -> 404, other tenant -> 404.
 - PDF: printable Z-report page `/cash/shifts/:id/print` (print stylesheet, no dependency; "Print / PDF" -> browser "Save as PDF", so Cyrillic/Tajik use system fonts; shell chrome hidden via `print:` variants). Chosen over a PDF library to avoid a dependency; a server-side PDF remains an option if automated delivery (e-mail/archive) is needed. Frontend tsc/lint/build PASS; actual print/PDF output NOT RUN (no browser check).
 - NOT DONE: other reports (patients, debts, analytics), browser check of the download.
+
+## EV-028 — Anatomical 3D tooth viewer "tooth scanner" (DENT-004) (2026-12-24)
+- Replaces the procedural viewer. Five switchable dimensions: 3D form (views, gums, mouth opening), 4D time (timeline of the tooth journal), 5D depth (X-ray view; a tooth opens through enamel and dentin to the pulp), 6D numbers (volume shares, mm on the cut, chart statistics, depth probe), 7D life (pulse, vessels, nerve; illustrative). Geometry: BodyParts3D, CC BY 4.0, modified (`teeth3d/ATTRIBUTION.md`). No backend change, no new dependency.
+- `npm run build` PASS (viewer chunk 86 kB, `teeth.bin` 696 kB, both lazy); `npm run lint` 0 errors.
+- Browser check in Chrome with the real `ToothChart` and a **mocked API**: tooth selection, opening, surface click fills the entry form, read-only user cannot pick surfaces, depth probe, Escape, primary teeth, dark/light, reduced motion, full screen, ru/en/tg, 390 px without horizontal overflow, failed asset load and retry: PASS.
+- History (`includeResolved=true`, an audited read) is requested only after 4D is switched on: 0 requests before, 1 after.
+- NOT RUN: real API and database, existing Playwright specs, Firefox/Safari, a physical phone, screen reader. Delivery of `.bin` was checked only against the content-type list of ASP.NET static files, not by a request. No automated tests written, on the user's request.
+- Content is `UNVALIDATED`: numbers in `docs/research/SOURCES.md`, Tajik terms need a native dentist.
+
+## EV-030 — NOBA design round (CORE-004, DENT-002) (2026-12-24)
+- Display name and logo NOBA, own icon set, clock and date block, navigation by role, sign-in screens, ru/tg/en text modules, 2D tooth chart, profiles (`/api/profile`), schedule load and waiting time with slot and candidate suggestions, stock forecast.
+- Results: see EV-035. Contracts: `docs/design/BUILD_CONTRACTS.md`.
+- NOT DONE: trademark check, native Tajik review.
+
+## EV-031 — Online booking (CRM-002, part) (2026-12-25)
+- Public `/book/{slug}` without sign-in; a request becomes an appointment only after staff confirm it. Honeypot, rate limits, limits per phone and organisation, same 404 for unknown and disabled links.
+- Covered by `BookingTests` (part of the integration run in EV-035). Edge: public request with calendar file (.ics) and the staff request list: PASS.
+- Limits are listed in `docs/project/NEXT.md` item 6.
+
+## EV-032 — Printable documents and consents (CLIN-004, part) (2026-12-25)
+- Templates with versions and dentist approval, placeholders, issue to a patient, signature record, voiding, print page. Unapproved texts print with a draft mark.
+- Covered by `DocumentTests`. Edge: template list and print view: PASS.
+- Starter texts are NOT reviewed by a dentist or a lawyer. A printed or saved PDF on paper size was not checked.
+
+## EV-033 — Doctors payroll (FIN-002, part) (2026-12-25)
+- Rules (percent + fixed, effective date), runs for a period, adjustments, post, reverse, discard. Basis: plan items done in the period. Permissions `payroll.read/manage`: Owner and Administrator.
+- Covered by `PayrollTests` and unit tests. Edge: page and run view: PASS.
+- Gaps are listed in `docs/project/NEXT.md` item 5. Taxes are not calculated.
+
+## EV-034 — Patient education and sound (EDU-001, DENT-004) (2026-12-25)
+- Own 3D animation on the BodyParts3D tooth (CC BY 4.0, attribution on the page): healthy, plaque, tartar, white spot, dark spot, dentin, pulp, loss, prevention. No video from third-party services, no new dependency, no backend change.
+- Sound is made with Web Audio; narration uses the browser speech synthesis. Public `/learn`, in-app `/education` for all roles; sound toggle in the 3D viewer, off by default.
+- Vitest covers the stage model and narration. Edge: all nine stages in ru light 1280 px and tg dark 390 px, no horizontal overflow; no sound before a user gesture; Russian voice starts; pause keeps the position; Tajik shows a "no voice" note; viewer sound toggle is remembered. PASS.
+- Found and fixed during the check: brush head detached from the handle; spots hidden on stages 4–5; plaque barely visible.
+- NOT RUN: listening by ear, English page, fallback without WebGL, reduced motion, other browsers.
+- Content is `UNVALIDATED`: stages and texts need a dentist, Tajik needs a native speaker.
+
+## EV-035 — Full verification of the 2026-12-24/25 work
+- `dotnet build`: 0 warnings, 0 errors. Unit 128/128, Architecture 5/5, Integration 116/116 (real PostgreSQL). Backend unchanged after this run.
+- Frontend: `tsc -b` PASS, Vitest 146/146 (23 files), `vite build` PASS, `npm run lint` exit 0 with warnings.
+- Playwright 6/6 in Edge (`channel: msedge`, temporary config; bundled Chromium not installed) on a separate database. On an empty database 4 specs fail if `smoke` does not run first, because it performs first-time setup. No test was weakened.
+- Browser walk with demo data in Edge (ru light 1440 px, tg dark 390 px, roles in en): home, schedule, patients and patient card, inventory, operations, cash, waitlist, users, audit, settings, documents, payroll, booking, profile, sign-in. PASS. `/facilities` NOT RUN.
+
+## EV-036 — Round 3: clinic modules (2026-12-25)
+- Written: specialty charts, live queue with a public board, consented messages, reports, patient merge with undo, care tasks, MFA policy/QR/reset, file encryption and visit/tooth binding, sterilization links and recall, booking slot hold, payroll rule corrections and pay by money received, document reissue, dictation. Migration `ClinicModules` (24 tables).
+- PASS: solution build; Unit 245/245; Architecture 5/5; Security 46/46; `tsc -b`; Vitest 238/238 (34 files); `npm run build`; lint has warnings only. `ef migrations has-pending-model-changes`: none.
+- PASS: the migration applied to two empty databases in a separate PostgreSQL 17 container; `demo-seed.mjs` ran against the new API.
+- Integration, run 1: 85 of 181 passed, 96 failed with 429 from the general rate limit (1200 per minute per address). The limit was raised in the test host only and got its own test.
+- Integration, run 2: BLOCKED, no result. Docker Desktop's virtual machine stopped during the run (8 GB machine, under 1 GB free while the run and a second stack were active).
+- Integration, final run, alone: PASS 185/185 on real PostgreSQL.
+- Playwright: PASS 6/6 in Edge on a new empty database, against the final production build served by the API.
+- Migration `ClinicModules`: PASS on empty databases, on a copy of the development database, then on the development database itself (backup taken first).
+- Browser walk on demo data (Edge, no console errors, failed requests or untranslated keys): owner 23 pages at 1440 px; all pages at 390 px in the dark theme; dentist, reception and administrator menus.
+- Browser flows, PASS: arrival → ticket → call shown on the public board (codes only) → start → finish; board link create and replace; automation preview 29 / created 29 tasks; payroll rule and draft run (1000 a month, 25 of 31 days = 806.45); all 7 reports and one xlsx download; merge comparison; perio entry by keyboard, totals checked by hand, draft saved; MFA QR form; reminder preparation refuses patients without consent (8 of 8).
+- Defects found in the browser and fixed: theme script blocked by CSP (moved to a file, policy unchanged); 5 px horizontal overflow on phones; English number format in Russian charts; audit log showed raw codes (now names in three languages, with a test that fails on a missing one); current menu item out of view; ticket number and perio labels wrapped badly.
+- NOT RUN: migration `Down`; posting a payroll run, performing a merge, sterilization recall and slot hold through the UI (covered by integration tests only); QR scan with a real phone; sound by ear; dictation with a microphone; browsers other than Edge.

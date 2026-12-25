@@ -2,7 +2,11 @@ namespace Dentalis.Application;
 
 public abstract class AppException(string message) : Exception(message);
 public sealed class NotFoundException(string message = "Not found.") : AppException(message);
-public sealed class ConflictException(string message) : AppException(message);
+/// <param name="code">Stable machine-readable reason, `area.reason` in snake case. The UI translates it; the English message is only for logs and API users.</param>
+public sealed class ConflictException(string message, string? code = null) : AppException(message)
+{
+    public string? Code { get; } = code;
+}
 public sealed class ForbiddenException(string message = "Forbidden.") : AppException(message);
 /// <summary>The provider is unreachable, timed out or returned garbage. Details stay out of the response.</summary>
 public sealed class AiUnavailableException(string message = "AI provider is unavailable.") : AppException(message);

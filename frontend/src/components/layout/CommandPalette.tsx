@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CornerDownLeft, Search, User } from 'lucide-react'
+import { CornerDownLeft, Search, User } from '@/components/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -35,8 +35,12 @@ export function CommandPalette({ open, onOpenChange, links }: { open: boolean; o
     return [...nav_, ...pts]
   }, [q, links, patients.data, nav, onOpenChange])
 
+  // Keep the highlighted option visible while the arrows move through a long list.
+  const activeKey = items[idx]?.key
+  useEffect(() => { if (activeKey) document.getElementById(`pal-${activeKey}`)?.scrollIntoView?.({ block: 'nearest' }) }, [activeKey])
+
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(i + 1, items.length - 1)) }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.max(0, Math.min(i + 1, items.length - 1))) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)) }
     else if (e.key === 'Enter') { e.preventDefault(); items[idx]?.run() }
   }

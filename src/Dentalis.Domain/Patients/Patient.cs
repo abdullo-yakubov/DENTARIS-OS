@@ -21,6 +21,8 @@ public sealed class Patient : Entity, ITenantOwned
     /// <summary>Administrative note only. Clinical data lives in the Clinical module.</summary>
     public string? Note { get; set; }
     public bool IsArchived { get; set; }
+    /// <summary>Set while this card is merged into another one. The card stays archived; reads are led to the main card.</summary>
+    public Guid? MergedIntoId { get; set; }
     /// <summary>Normalized lowercase name + phone digits used for trigram search.</summary>
     public string SearchText { get; private set; } = string.Empty;
 

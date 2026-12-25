@@ -1,0 +1,32 @@
+/* Perio grid: fixed column widths keep the SVG graph aligned with the site cells. */
+.perio-table { table-layout: fixed; border-collapse: collapse; }
+.perio-table td, .perio-table th { padding: 0; text-align: center; vertical-align: middle; }
+.perio-table .perio-tooth { border-left: 1px solid var(--color-line); }
+.perio-table .perio-midline { border-left: 2px dashed var(--color-brand); }
+.perio-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--color-surface); text-align: left; padding: 0 0.4rem; font-weight: 500; }
+
+.perio-cell {
+  width: 1.75rem; height: 2rem; border: 1px solid var(--color-line); border-radius: 0.25rem; background: var(--color-surface);
+  color: var(--color-fg); text-align: center; font-size: 0.8125rem; font-variant-numeric: tabular-nums; caret-color: transparent;
+}
+.perio-cell:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0; }
+.perio-cell[data-active='true'] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)); }
+.perio-cell[data-deep='4'] { border-bottom: 3px solid var(--color-warning); font-weight: 600; }
+.perio-cell[data-deep='6'] { border: 3px double var(--color-danger); font-weight: 700; }
+.perio-cell:disabled { opacity: 0.35; }
+
+.specialty-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: specialty-draw 700ms ease-out forwards; }
+@keyframes specialty-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .specialty-draw { animation: none; stroke-dasharray: none; } }
+
+@page perio { size: A4 landscape; margin: 8mm; }
+.perio-print { page: perio; }
+@media print {
+  .perio-print, .perio-print * { color: #000 !important; }
+  .perio-print { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+  .perio-scroll { overflow: visible !important; }
+  /* 1420px of chart scaled to the printable width of a landscape A4 page. */
+  .perio-arch { zoom: 0.72; break-inside: avoid; }
+  .perio-cell { border-color: #999; background: #fff !important; }
+  .perio-table tbody th { position: static; background: #fff; }
+}

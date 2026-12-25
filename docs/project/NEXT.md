@@ -1,13 +1,25 @@
 # NEXT
 
-00. Done: EV-023 CORE-005, EV-024 CRM-002, EV-025 FIN-002, EV-026 ERP-002, EV-027 DIST-003 Excel (partial each). Next: DIST-003 more reports (patients, debts, analytics) + browser check of print/PDF, CLIN-004 consent docs, AnalyticsService tests, browser check of /facilities, /waitlist, /cash.
+Updated: 2026-12-25.
 
-0. PROMPT 03/03 received (AI, Shield, Vault, performance, distribution, audit). NOT started beyond security negative tests (EV-009). Missing prerequisites: Prompt 02 Part 2A UI and Part 2B (finance, CRM, ERP). Order: (MFA done, EV-012) protected file storage → backup/restore (done EV-014, task registered) → perf baseline DB-level (EV-015) and HTTP read load (EV-016) done; next: re-measure schedule day with a realistic dataset (~150 rows/day; not optimized, see EV-016) → (AI port done, EV-017; next: AI UI toggle in settings, optional) → distribution (Docker Compose, wizard) → audit.
-1. Close gate 01: add `test` script + first Vitest tests; configure Playwright and the first-run E2E (setup → login → patient → appointment → visible in schedule).
-2. Fill `tests/Security` (CSRF required, rate limit on login, Administrator denied clinical.*, cookie flags).
-3. Ask the user to authorize the first commit; commit foundation as one logical commit.
-4. (done, EV-008) Clinical slice API. Remaining: records UI, allergies/history (CLIN-002).
-5. Part 2A slice 2 — 2D SVG odontogram bound to that model (keyboard navigation, non-color markers).
-6. (done, EV-010, EV-025) Finance ledger, cash shifts, expenses. Remaining: debt report; payroll (FIN-002).
-7. (partly done, EV-004) Browser smoke passes. Next: improve 3D models (currently crude), extend E2E (records, reversal/void), get user visual feedback.
-8. Next slices: CRM/ERP/insights, imaging, documents (PDF/Excel).
+## First: what EV-036 left open
+0. Through the UI on a separate database: post and reverse a payroll run, merge and undo, sterilization recall, booking slot hold. Scan the MFA QR code with a real phone; listen to the sound; try dictation. Rehearse migration `Down` on a copy.
+
+## Needs a person
+1. Dentist review: education stages and texts (`frontend/src/features/education/`, `frontend/src/i18n/modules/education.ts`), 3D numbers (`docs/research/SOURCES.md`), starter document texts.
+2. Lawyer review of the starter consents; remove the draft line only after that.
+3. Native Tajik review, including the audit log names.
+4. Owner decision: commit the current work; trademark check for "NOBA".
+
+## Known gaps in the new features
+5. Payroll: changing the basis from work to payments can count the same work twice, so the run shows a warning; a hard block needs invoice lines linked to plan works. No taxes.
+6. Messages are prepared and sent by staff; there is no provider integration.
+7. Documents: reception cannot issue or see documents that contain treatment-plan fields (stricter option chosen).
+8. Small UI: the issue button wraps in inventory at 1440 px; the "all languages" template list mixes languages; small dark gaps at the gum on education stages 4–5.
+
+## Verification still open
+9. Make Playwright independent of spec order; add flows for booking, documents, payroll, records, reversal/void.
+10. Browser checks not run: `/facilities`, Z-report print, `/learn` in English, the `/learn` link on the booking page, education without WebGL and with reduced motion, sound by ear, other browsers.
+
+## Later
+12. AnalyticsService tests, message provider, finish competitive research, distribution, audit.

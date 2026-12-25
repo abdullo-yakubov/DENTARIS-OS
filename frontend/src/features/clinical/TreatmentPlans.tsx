@@ -1,14 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, ClipboardCheck, Plus, Trash2 } from 'lucide-react'
+import { Check, ClipboardCheck, Plus, Trash2 } from '@/components/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, ErrorState, Field, Input, Skeleton } from '@/components/ui/primitives'
+import { Badge, Button, Card, ErrorState, Field, Input, Skeleton } from '@/components/ui/primitives'
 import { Modal } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast'
 import { api, get, post } from '@/lib/api'
 import { P, useAuth } from '@/lib/auth'
 import { errorMessage } from '@/lib/errors'
+import { EmptyLine } from '@/features/patients/EmptyLine'
 import type { TreatmentPlan } from '@/lib/types'
+import { intlLocale } from '@/lib/format'
 
 const TONE = { Draft: 'neutral', Proposed: 'blue', Accepted: 'brand', Declined: 'danger', Completed: 'success' } as const
 type Dlg = { kind: 'plan' } | { kind: 'item' | 'accept' | 'decline'; plan: TreatmentPlan } | null
@@ -38,19 +40,19 @@ export function TreatmentPlans({ patientId }: { patientId: string }) {
     onSuccess: () => { refresh(); setDlg(null) }, onError,
   })
   const open = (d: Dlg) => { setF({ title: '', description: '', tooth: '', price: '', who: '', reason: '' }); setDlg(d) }
-  const money = (n: number) => n.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  const Footer = <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDlg(null)}>{t('common.cancel')}</Button><Button type="submit" loading={submit.isPending}>{t('plans.confirm')}</Button></div>
+  const money = (n: number) => n.toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const Footer = <div className="flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap"><Button type="button" variant="ghost" onClick={() => setDlg(null)}>{t('common.cancel')}</Button><Button type="submit" loading={submit.isPending}>{t('plans.confirm')}</Button></div>
   const on = (e: React.FormEvent) => { e.preventDefault(); submit.mutate() }
 
   return (
-    <Card className="mt-4 p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <Card className="mt-4 p-5 [&_button]:whitespace-nowrap">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck size={18} className="icon-anim" /> {t('plans.title')}</h2>
-        {write && <Button size="sm" onClick={() => open({ kind: 'plan' })}><Plus size={16} /> {t('plans.new')}</Button>}
+        {write && <Button size="sm" className="h-11 whitespace-nowrap" onClick={() => open({ kind: 'plan' })}><Plus size={16} /> {t('plans.new')}</Button>}
       </div>
       {q.isLoading ? <Skeleton className="h-16 w-full" />
         : q.isError ? <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
-        : !q.data?.length ? <EmptyState title={t('plans.empty')} />
+        : !q.data?.length ? <EmptyLine text={t('plans.empty')} />
         : <div className="grid gap-3">{q.data.map((p) => (
             <div key={p.id} className="rounded-lg border border-line p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,10 +69,10 @@ export function TreatmentPlans({ patientId }: { patientId: string }) {
                     </span>
                   </li>))}
               </ul>
-              {p.consentGivenBy && <p className="mt-2 text-xs text-muted">{t('plans.consent', { who: p.consentGivenBy, date: new Date(p.consentAt!).toLocaleString(i18n.language) })}</p>}
+              {p.consentGivenBy && <p className="mt-2 text-xs text-muted">{t('plans.consent', { who: p.consentGivenBy, date: new Date(p.consentAt!).toLocaleString(intlLocale(i18n.language)) })}</p>}
               {p.declineReason && <p className="mt-2 text-xs text-muted">{t('plans.declined', { reason: p.declineReason })}</p>}
               {write && (
-                <div className="mt-2 flex flex-wrap justify-end gap-2">
+                <div className="mt-2 flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap">
                   {p.status === 'Draft' && <Button size="sm" variant="ghost" onClick={() => open({ kind: 'item', plan: p })}><Plus size={14} /> {t('plans.addItem')}</Button>}
                   {p.status === 'Draft' && <Button size="sm" disabled={!p.items.length} onClick={() => act.mutate({ url: `${base}/${p.id}/propose` })}>{t('plans.propose')}</Button>}
                   {p.status === 'Proposed' && <Button size="sm" variant="ghost" onClick={() => act.mutate({ url: `${base}/${p.id}/reopen` })}>{t('plans.reopen')}</Button>}

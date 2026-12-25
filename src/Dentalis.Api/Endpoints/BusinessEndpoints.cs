@@ -1,5 +1,6 @@
 using Dentalis.Api.Security;
 using Dentalis.Application.Abstractions;
+using Dentalis.Application.Scheduling;
 using Dentalis.Application.Services;
 using Dentalis.Contracts;
 using Dentalis.Domain.Security;
@@ -78,9 +79,9 @@ public static class BusinessEndpoints
             var name = Uri.UnescapeDataString(http.Request.Headers["X-File-Name"].ToString());
             return Results.Created($"/api/patients/{patientId}/files", await s.UploadAsync(patientId, name, http.Request.Body, ct));
         }).RequirePermission(Permissions.ClinicalWrite);
-        files.MapGet("/{id:guid}/content", async (Guid patientId, Guid id, HttpContext http, FileService s, CancellationToken ct) =>
+        files.MapGet("/{id:guid}/content", async (Guid patientId, Guid id, bool? preview, HttpContext http, FileService s, CancellationToken ct) =>
         {
-            var (meta, data) = await s.DownloadAsync(patientId, id, ct);
+            var (meta, data) = await s.DownloadAsync(patientId, id, preview ?? false, ct);
             http.Response.Headers.CacheControl = "no-store";
             return Results.File(data, meta.ContentType, meta.FileName);
         }).RequirePermission(Permissions.ClinicalRead);
@@ -156,7 +157,7 @@ public static class BusinessEndpoints
             s.ListAsync(from, to, dentistId, ct)).RequirePermission(Permissions.AppointmentsRead);
         appts.MapGet("/dentists", async (IUserDirectory dir, ITenantContext t, CancellationToken ct) =>
             (await dir.ListAsync(t.RequireOrganization(), ct))
-                .Where(u => u.IsActive && u.Roles.Any(r => r is RoleNames.Dentist or RoleNames.Owner))
+                .Where(DentistRule.IsBookable)
                 .Select(u => new { u.Id, u.FullName })).RequirePermission(Permissions.AppointmentsRead);
         appts.MapPost("/", async (CreateAppointmentRequest r, AppointmentService s, CancellationToken ct) =>
             Results.Created("/api/appointments", await s.CreateAsync(r, ct))).RequirePermission(Permissions.AppointmentsWrite);
@@ -170,7 +171,7 @@ public static class BusinessEndpoints
 
         app.MapGet("/api/audit", async (IAppDbContext db, CancellationToken ct) =>
             await db.AuditEntries.AsNoTracking().OrderByDescending(a => a.OccurredAt).Take(100)
-                .Select(a => new { a.Id, a.Action, a.EntityType, a.EntityId, a.UserId, a.OccurredAt }).ToListAsync(ct))
+                .Select(a => new { a.Id, a.Action, a.EntityType, a.EntityId, a.UserId, a.OccurredAt, a.Reason }).ToListAsync(ct))
             .RequirePermission(Permissions.AuditRead);
     }
 }

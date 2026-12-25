@@ -114,4 +114,20 @@ public class RateLimitTests
         }
         finally { await ((IAsyncLifetime)factory).DisposeAsync(); }
     }
+
+    [Fact]
+    public async Task Every_api_request_counts_towards_the_general_limit()
+    {
+        var factory = new DentalisFactory(new() { ["Security__ApiPermitPerMinute"] = "3" });
+        await ((IAsyncLifetime)factory).InitializeAsync();
+        try
+        {
+            var c = factory.NewClient();
+            var codes = new List<HttpStatusCode>();
+            for (var i = 0; i < 5; i++) codes.Add((await c.GetAsync("/api/patients")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, codes[0]);
+            Assert.Equal(HttpStatusCode.TooManyRequests, codes[^1]);
+        }
+        finally { await ((IAsyncLifetime)factory).DisposeAsync(); }
+    }
 }

@@ -27,7 +27,7 @@ export interface Appointment {
   startsAt: string; endsAt: string; status: AppointmentStatus; reason: string | null
 }
 export interface Dentist { id: string; fullName: string }
-export interface AuditRow { id: string; action: string; entityType: string; entityId: string | null; userId: string | null; occurredAt: string }
+export interface AuditRow { id: string; action: string; entityType: string; entityId: string | null; userId: string | null; occurredAt: string; reason: string | null }
 
 export const ROLES = ['Owner', 'Administrator', 'Dentist', 'Receptionist', 'Manager'] as const
 

@@ -1,0 +1,17 @@
+/* A named page, so that other printable screens keep their own margins. */
+@page document { size: A4; margin: 18mm 16mm; }
+
+.doc-sheet { page: document; position: relative; max-width: 210mm; }
+.doc-paragraph { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0.75rem; orphans: 3; widows: 3; }
+.doc-signatures { break-inside: avoid; page-break-inside: avoid; }
+.doc-watermark {
+  position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg);
+  pointer-events: none; white-space: nowrap; font-weight: 800; font-size: clamp(2rem, 9vw, 5rem); opacity: 0.12;
+}
+
+@media print {
+  .doc-sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: none; background: #fff !important; }
+  .doc-sheet, .doc-sheet * { color: #000 !important; }
+  /* A fixed element is repeated on every printed page. */
+  .doc-watermark { position: fixed; font-size: 26mm; }
+}

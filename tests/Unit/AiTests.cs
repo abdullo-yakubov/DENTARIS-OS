@@ -105,4 +105,15 @@ public class AiTests
         Assert.False(Permissions.RoleHas(RoleNames.Receptionist, Permissions.AiUse));
         Assert.False(Permissions.RoleHas(RoleNames.Manager, Permissions.AiUse));
     }
+
+    [Fact]
+    public async Task Structuring_dictated_notes_is_a_whitelisted_draft_task()
+    {
+        var (s, p, a) = Make(true);
+        var r = await s.AssistAsync(new AiAssistRequest("structure", "dictated notes"), default);
+        Assert.True(r.IsDraft);
+        Assert.StartsWith("Arrange the dictated notes", p.LastPrompt);
+        Assert.Contains("Do not add facts", p.LastPrompt);
+        Assert.Equal(["ai.assist.structure"], a.Actions);
+    }
 }

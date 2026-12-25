@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { applyProfileLanguage, hasPickedLanguage } from '@/i18n'
 import { ApiError, get, onUnauthorized, post, resetCsrf } from './api'
 import type { CurrentUser } from './types'
 
@@ -16,15 +17,26 @@ const Ctx = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
+  const languageAppliedFor = useRef<string | null>(null)
   const q = useQuery({
     queryKey: ['me'],
     retry: false,
     staleTime: 60_000,
     queryFn: async () => {
-      try { return await get<CurrentUser>('/api/auth/me') } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null
-        throw e
+      let user: CurrentUser
+      try { user = await get<CurrentUser>('/api/auth/me') } catch (e) {
+        if (!(e instanceof ApiError && e.status === 401)) throw e
+        languageAppliedFor.current = null
+        return null
       }
+      // Before the user is published, so the first screen is already in the profile language.
+      if (languageAppliedFor.current !== user.id && !hasPickedLanguage()) {
+        try {
+          await applyProfileLanguage((await get<{ language?: string | null }>('/api/profile')).language)
+          languageAppliedFor.current = user.id
+        } catch { /* the language is a convenience: sign-in must not fail with it */ }
+      }
+      return user
     },
   })
   useEffect(() => { onUnauthorized(() => { qc.setQueryData(['me'], null) }) }, [qc])
@@ -47,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout: async () => {
       await post('/api/auth/logout').catch(() => undefined)
       resetCsrf()
+      languageAppliedFor.current = null
       qc.clear()
       qc.setQueryData(['me'], null)
     },
@@ -64,4 +77,5 @@ export const P = {
   patientsRead: 'patients.read', patientsWrite: 'patients.write', appointmentsRead: 'appointments.read',
   appointmentsWrite: 'appointments.write', clinicalRead: 'clinical.read', clinicalWrite: 'clinical.write', usersManage: 'users.manage', clinicManage: 'clinic.manage', auditRead: 'audit.read',
   financeRead: 'finance.read', financeWrite: 'finance.write', inventoryRead: 'inventory.read', inventoryWrite: 'inventory.write',
+  payrollRead: 'payroll.read', payrollManage: 'payroll.manage', patientsMerge: 'patients.merge', aiUse: 'ai.use',
 } as const

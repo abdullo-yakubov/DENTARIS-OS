@@ -19,6 +19,14 @@ export async function loginAndCreatePatient(page: Page): Promise<string> {
   await page.goto('/patients')
   await page.getByPlaceholder('ФИО, телефон или номер карты').fill(last)
   await page.getByText(last).first().click()
+  await openTab(page, 'Зубы и лечение')
   await expect(page.getByRole('heading', { name: 'Зубная карта' })).toBeVisible()
   return last
+}
+
+/** Opens a section of the patient card by its visible tab name. */
+export async function openTab(page: Page, name: 'Зубы и лечение' | 'Записи и файлы' | 'Документы' | 'Счета'): Promise<void> {
+  const tab = page.getByRole('tab', { name, exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
 }

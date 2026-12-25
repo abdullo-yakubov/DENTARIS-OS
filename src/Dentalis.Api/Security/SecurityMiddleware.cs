@@ -29,7 +29,7 @@ public static class SecurityMiddleware
             catch (AntiforgeryValidationException)
             {
                 ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
-                await ctx.Response.WriteAsJsonAsync(new { title = "Invalid or missing CSRF token.", status = 400 });
+                await ctx.Response.WriteAsJsonAsync(new { title = "Invalid or missing CSRF token.", status = 400, code = "csrf" });
                 return;
             }
         }

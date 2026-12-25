@@ -1,5 +1,6 @@
 using Dentalis.Domain.Finance;
 using Dentalis.Domain.Clinical;
+using Dentalis.Domain.Documents;
 using Dentalis.Domain.Inventory;
 using Dentalis.Domain.Organizations;
 using Dentalis.Domain.Patients;
@@ -17,8 +18,18 @@ public interface ITenantContext
     Guid RequireOrganization() => OrganizationId ?? throw new ForbiddenException("No tenant in context.");
 }
 
+/// <summary>
+/// Lets an anonymous request act inside one organization. Only the public booking service (organization resolved from
+/// an enabled booking slug) and the public queue board service (organization resolved from the board found by the hash of its
+/// secret link) may use it, always on the server; the organization never comes from client input directly.
+/// </summary>
+public interface IPublicTenantScope
+{
+    void Enter(Guid organizationId);
+}
+
 /// <summary>Persistence port. Tenant filtering is enforced by the implementation.</summary>
-public interface IAppDbContext
+public partial interface IAppDbContext
 {
     DbSet<Organization> Organizations { get; }
     DbSet<Clinic> Clinics { get; }
@@ -46,6 +57,13 @@ public interface IAppDbContext
     DbSet<SterilizationCycle> SterilizationCycles { get; }
     DbSet<LabOrder> LabOrders { get; }
     DbSet<Expense> Expenses { get; }
+    DbSet<OnlineBookingSettings> OnlineBookingSettings { get; }
+    DbSet<BookingRequest> BookingRequests { get; }
+    DbSet<DocumentTemplate> DocumentTemplates { get; }
+    DbSet<PatientDocument> PatientDocuments { get; }
+    DbSet<PayRule> PayRules { get; }
+    DbSet<PayrollRun> PayrollRuns { get; }
+    DbSet<PayrollLine> PayrollLines { get; }
     Task<int> SaveChangesAsync(CancellationToken ct = default);
     Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default);
 }
@@ -57,9 +75,17 @@ public interface IUserDirectory
     Task<UserRecord> CreateAsync(Guid organizationId, Guid? clinicId, string fullName, string email, string password, string role, CancellationToken ct);
     Task SetActiveAsync(Guid organizationId, Guid userId, bool active, CancellationToken ct);
     Task<bool> AnyOrganizationAsync(CancellationToken ct);
+    /// <summary>Null when the user does not exist in this organization.</summary>
+    Task<UserProfileRecord?> FindProfileAsync(Guid organizationId, Guid userId, CancellationToken ct);
+    /// <summary>Changes the name and profile fields only; commits pending changes of the current unit of work with them.</summary>
+    Task UpdateProfileAsync(Guid organizationId, Guid userId, string fullName, ProfileFields fields, CancellationToken ct);
 }
 
 public sealed record UserRecord(Guid Id, string Email, string FullName, IReadOnlyList<string> Roles, bool IsActive);
+
+public sealed record ProfileFields(string? JobTitle, string? Specialization, string? Phone, string? Bio, string? Color, string? Language, DateOnly? WorkingSince);
+
+public sealed record UserProfileRecord(UserRecord User, ProfileFields Fields, bool MfaEnabled, DateTimeOffset CreatedAt);
 
 public interface IAuditWriter
 {

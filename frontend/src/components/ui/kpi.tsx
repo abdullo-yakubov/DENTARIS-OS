@@ -1,6 +1,7 @@
-import type { LucideIcon } from 'lucide-react'
+import type { LucideIcon } from '@/components/icons'
 import { useEffect, useState } from 'react'
 import { reducedMotion } from '@/components/charts3d/stage'
+import { useFormat } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Skeleton } from './primitives'
 
@@ -24,17 +25,18 @@ const tones = {
   rose: 'from-rose-500/20 to-rose-500/0 text-danger',
 } as const
 
-export function KpiCard({ icon: Icon, label, value, format = (n) => Math.round(n).toLocaleString(), loading, tone = 'teal', hint }: {
+export function KpiCard({ icon: Icon, label, value, format, loading, tone = 'teal', hint }: {
   icon: LucideIcon; label: string; value: number; format?: (n: number) => string; loading?: boolean; tone?: keyof typeof tones; hint?: string
 }) {
   const shown = useCountUp(value)
+  const { number } = useFormat()
   return (
     <div className="card-glass group relative overflow-hidden rounded-card p-5">
       <div className={cn('pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gradient-to-br blur-xl transition-opacity group-hover:opacity-100', tones[tone])} aria-hidden />
       <div className="relative flex items-start justify-between">
         <div>
           <p className="text-sm text-muted">{label}</p>
-          {loading ? <Skeleton className="mt-2 h-9 w-24" /> : <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{format(shown)}</p>}
+          {loading ? <Skeleton className="mt-2 h-9 w-24" /> : <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{format ? format(shown) : number(Math.round(shown))}</p>}
           {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
         </div>
         <span className={cn('icon-chip grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br', tones[tone])}><Icon size={22} className="icon-anim" /></span>

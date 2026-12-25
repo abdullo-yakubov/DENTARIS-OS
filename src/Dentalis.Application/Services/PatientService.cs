@@ -53,6 +53,7 @@ public sealed class PatientService(IAppDbContext db, IAuditWriter audit)
     {
         Validate(input);
         var p = await db.Patients.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
+        EnsureNotMerged(p);
         p.LastName = input.LastName.Trim(); p.FirstName = input.FirstName.Trim();
         Apply(p, input);
         audit.Record("patient.updated", nameof(Patient), id.ToString());
@@ -63,9 +64,16 @@ public sealed class PatientService(IAppDbContext db, IAuditWriter audit)
     public async Task SetArchivedAsync(Guid id, bool archived, CancellationToken ct)
     {
         var p = await db.Patients.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
+        EnsureNotMerged(p);
         p.IsArchived = archived;
         audit.Record(archived ? "patient.archived" : "patient.restored", nameof(Patient), id.ToString());
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>A merged card changes only through undoing the merge, otherwise the undo would restore stale data.</summary>
+    private static void EnsureNotMerged(Patient p)
+    {
+        if (p.MergedIntoId is not null) throw new ConflictException("This card was merged into another one.", "merge.card_merged");
     }
 
     /// <summary>Possible duplicates are only reported. Records are never merged automatically.</summary>

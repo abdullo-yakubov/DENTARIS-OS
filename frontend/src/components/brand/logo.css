@@ -1,0 +1,8 @@
+/* The outline is drawn, then the body fills in. Without motion the mark is simply there. */
+.logo-line { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-animated .logo-line { stroke-dasharray: 1; animation: logo-draw 1.2s cubic-bezier(.45,.05,.25,1) both; }
+  .logo-animated :is(.logo-shape, .logo-fold) { animation: logo-fill .55s .65s ease-out both; }
+}
+@keyframes logo-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes logo-fill { from { opacity: 0; } to { opacity: 1; } }

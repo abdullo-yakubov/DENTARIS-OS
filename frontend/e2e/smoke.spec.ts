@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openTab } from './helpers'
 
 const shot = (name: string) => `e2e-results/screens/${name}.png`
 const PASSWORD = 'E2e-Test-Pass-2026'
@@ -29,6 +30,7 @@ test('first run → patient → clinical + finance panels render', async ({ page
   await page.screenshot({ path: shot('02-patient-form') })
   await page.getByRole('button', { name: 'Сохранить' }).click()
   await page.getByRole('link', { name: /Тестов/ }).first().click().catch(async () => { await page.getByRole('button', { name: 'Открыть' }).first().click() })
+  await openTab(page, 'Зубы и лечение')
   await expect(page.getByRole('heading', { name: 'Зубная карта' })).toBeVisible()
   await page.waitForLoadState('networkidle')
   await page.screenshot({ path: shot('03-patient-2d'), fullPage: true })
@@ -38,6 +40,7 @@ test('first run → patient → clinical + finance panels render', async ({ page
   await page.screenshot({ path: shot('04-patient-3d'), fullPage: true })
   await page.getByRole('button', { name: '2D', exact: true }).click()
 
+  await openTab(page, 'Счета')
   await page.getByRole('button', { name: 'Новый счёт' }).click()
   await page.getByLabel('Наименование').fill('Консультация')
   await page.getByLabel('Цена').fill('150')

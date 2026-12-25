@@ -71,4 +71,27 @@ public class OperationsTests(DentalisFactory f)
         Assert.Equal(HttpStatusCode.OK, (await dentist.GetAsync("/api/operations/equipment")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await dentist.PostAsync("/api/operations/equipment", new { name = "X", kind = "Other" })).StatusCode);
     }
+
+    [Fact]
+    public async Task Default_dates_follow_the_clinic_time_zone_not_utc()
+    {
+        // Pick a zone whose calendar date differs from the UTC date right now.
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(DateTime.UtcNow.Hour >= 11 ? "Pacific/Kiritimati" : "Etc/GMT+12");
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        var c = f.NewClient();
+        await c.RefreshCsrfAsync();
+        Assert.Equal(HttpStatusCode.Created, (await c.PostAsync("/api/setup/organization", new
+        {
+            organizationName = $"Org {tag}", clinicName = $"Clinic {tag}", adminFullName = "Test Owner",
+            adminEmail = $"owner-{tag}@example.test", adminPassword = Seed.Password, timeZoneId = zone.Id,
+        })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await c.LoginAsync($"owner-{tag}@example.test", Seed.Password)).StatusCode);
+        var patient = await Seed.CreatePatientAsync(c);
+
+        var local = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).DateTime);
+        Assert.NotEqual(DateOnly.FromDateTime(DateTime.UtcNow), local);
+        var order = await c.ReadAsync<JsonElement>(await c.PostAsync("/api/operations/lab-orders",
+            new { patientId = patient, labName = "L", workType = "Crown", dueOn = local.AddDays(5).ToString("yyyy-MM-dd") }));
+        Assert.Equal(local.ToString("yyyy-MM-dd"), order.GetProperty("sentOn").GetString());
+    }
 }

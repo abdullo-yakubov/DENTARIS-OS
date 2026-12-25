@@ -1,0 +1,55 @@
+import type { Messages } from '@/i18n'
+
+export const messages = {
+  ru: {
+    stock: {
+      reset: 'Сбросить поиск и фильтр',
+      noBatches: 'Партий пока нет. Оформите приход.',
+      why: { open: 'Почему так?', days: 'Остаток {{onHand}} при расходе {{use}} в день: дней запаса — {{days}}.', order: 'Заказ {{value}} = расход за 30 дней + минимум {{min}} − остаток {{onHand}}, округление вверх.' },
+      start: { title: 'Склад пока пуст', hint: 'Три шага, и страница начнёт подсказывать, что и сколько заказать.', step1: 'Добавьте материал и его минимальный остаток', step2: 'Оформите приход: партия, срок годности, количество', step3: 'Отмечайте расход. Прогноз появится после 3 расходов и 14 дней истории', add: 'Добавить первый материал', noRights: 'Добавить материалы может сотрудник с правом изменять склад.', next: 'Следующий шаг: оформите приход, например «{{name}}».' },
+      shelf: { title: 'Истекает срок годности — расходуйте первыми', today: 'сегодня', inDays: 'осталось дней: {{days}}', all: 'Показать все ({{n}})' },
+      subtitle: 'Что заказать сегодня', onHand: 'Годный остаток', min: 'минимум {{value}}', daysLeft: 'Хватит на', days: '{{value}} дн.', use: 'Расход в день: {{value}}',
+      usedWindow: 'Расход за 90 дней: {{value}}', suggested: 'Заказать', status: 'Статус', actions: 'Действия', noData: 'Мало данных', noDataHint: 'Нужно минимум 3 расхода и 14 дней истории',
+      statuses: { out: 'Нет в наличии', order_now: 'Заказать сейчас', order_soon: 'Скоро заказать', ok: 'Достаточно', no_data: 'Мало данных' },
+      tiles: { today: 'Заказать сегодня', todayHint: 'Нет в наличии, ниже минимума или хватит на 7 дней и меньше', soon: 'Заказать скоро', soonHint: 'Хватит на 8–21 день', expiring: 'Истекает срок', expiringHint: 'Позиции с партиями, годными не дольше 60 дней', noData: 'Без прогноза', noDataHint: 'Истории расхода пока мало' },
+      expiring: 'До 60 дней: {{value}}', nearest: 'Ближайший срок: {{date}}', search: 'Поиск по названию', filter: 'Фильтр по статусу', all: 'Все', nothing: 'Ничего не найдено', emptyHint: 'Добавьте позицию, затем оформите приход.',
+      formula: 'Расход в день = расход за последние 90 дней / число дней с первого расхода в этом окне (не больше 90). Хватит на = годный остаток / расход в день (целые дни вниз). Заказ = расход за 30 дней + минимум − годный остаток (вверх до целого). Учитывается только расход: приход и списания не входят. Просроченные партии исключены; скорое истечение срока в расчёте дней не учтено.',
+      list: { open: 'Список заказа', title: 'Список заказа', date: 'на {{date}}', includeSoon: 'Добавить «скоро заказать»', copy: 'Копировать', print: 'Печать', close: 'Закрыть', empty: 'Сегодня заказывать нечего.', manual: 'количество определить вручную (мало данных)', copied: 'Список скопирован', copyFailed: 'Не удалось скопировать' },
+      ops: { serviceDue: 'Нужен сервис', serviceDueHint: 'Оборудование с наступившим сроком', failed: 'Неуспешные циклы', failedHint: 'Среди записей журнала стерилизации', overdue: 'Просроченные заказы', overdueHint: 'Лаборатория не вернула в срок', sections: 'Разделы' },
+    },
+  },
+  tg: {
+    stock: {
+      reset: 'Ҷустуҷӯ ва полоишро тоза кунед',
+      noBatches: 'Ҳоло партия нест. Қабулро сабт кунед.',
+      why: { open: 'Чаро ҳамин тавр?', days: 'Боқимонда {{onHand}}, масрафи рӯзона {{use}}: захира ба {{days}} рӯз мерасад.', order: 'Фармоиш {{value}} = масрафи 30 рӯз + ҳадди ақал {{min}} − боқимонда {{onHand}}, ба боло яклухт.' },
+      start: { title: 'Анбор ҳоло холист', hint: 'Се қадам, ва саҳифа нишон медиҳад, ки чӣ ва чӣ қадар фармоиш додан лозим.', step1: 'Мавод ва ҳадди ақали онро илова кунед', step2: 'Қабулро сабт кунед: партия, мӯҳлати истифода, миқдор', step3: 'Масрафро қайд кунед. Пешгӯӣ баъд аз 3 масраф ва 14 рӯзи таърих пайдо мешавад', add: 'Маводи аввалинро илова кунед', noRights: 'Маводро корманде илова мекунад, ки ҳуқуқи тағйир додани анборро дорад.', next: 'Қадами навбатӣ: қабулро сабт кунед, масалан «{{name}}».' },
+      shelf: { title: 'Мӯҳлати истифода ба охир мерасад — аввал инҳоро истифода баред', today: 'имрӯз', inDays: 'рӯзҳои боқимонда: {{days}}', all: 'Ҳамаро нишон диҳед ({{n}})' },
+      subtitle: 'Имрӯз чиро фармоиш додан лозим', onHand: 'Боқимондаи корношоям нашуда', min: 'ҳадди ақал {{value}}', daysLeft: 'Мерасад ба', days: '{{value}} рӯз', use: 'Масрафи рӯзона: {{value}}',
+      usedWindow: 'Масраф дар 90 рӯз: {{value}}', suggested: 'Фармоиш', status: 'Ҳолат', actions: 'Амалҳо', noData: 'Маълумот кам аст', noDataHint: 'Ҳадди ақал 3 масраф ва 14 рӯзи таърих лозим',
+      statuses: { out: 'Тамом шуд', order_now: 'Ҳозир фармоиш диҳед', order_soon: 'Ба зудӣ фармоиш диҳед', ok: 'Кифоя', no_data: 'Маълумот кам аст' },
+      tiles: { today: 'Имрӯз фармоиш додан', todayHint: 'Тамом шудааст, аз ҳадди ақал камтар ё то 7 рӯз мерасад', soon: 'Ба зудӣ фармоиш додан', soonHint: 'Ба 8–21 рӯз мерасад', expiring: 'Мӯҳлат наздик', expiringHint: 'Мавқеъҳое, ки мӯҳлати партияашон то 60 рӯз аст', noData: 'Бе пешгӯӣ', noDataHint: 'Таърихи масраф ҳанӯз кам аст' },
+      expiring: 'То 60 рӯз: {{value}}', nearest: 'Мӯҳлати наздиктарин: {{date}}', search: 'Ҷустуҷӯ аз рӯи ном', filter: 'Полоиш аз рӯи ҳолат', all: 'Ҳама', nothing: 'Чизе ёфт нашуд', emptyHint: 'Мавқеъ илова кунед, сипас қабулро сабт намоед.',
+      formula: 'Масрафи рӯзона = масраф дар 90 рӯзи охир / шумораи рӯзҳо аз масрафи аввалин дар ин давра (на беш аз 90). Мерасад ба = боқимонда / масрафи рӯзона (рӯзҳои пурра). Фармоиш = масрафи 30 рӯз + ҳадди ақал − боқимонда (то адади пурра боло). Танҳо масраф ҳисоб мешавад: қабул ва ҳисобдарорӣ ворид намешаванд. Партияҳои мӯҳлаташон гузашта хориҷ шудаанд; наздик будани мӯҳлат дар ҳисоби рӯзҳо ба назар гирифта намешавад.',
+      list: { open: 'Рӯйхати фармоиш', title: 'Рӯйхати фармоиш', date: 'барои {{date}}', includeSoon: '«Ба зудӣ»-ро низ илова кунед', copy: 'Нусхабардорӣ', print: 'Чоп', close: 'Пӯшидан', empty: 'Имрӯз чизе фармоиш додан лозим нест.', manual: 'миқдорро дастӣ муайян кунед (маълумот кам аст)', copied: 'Рӯйхат нусхабардорӣ шуд', copyFailed: 'Нусхабардорӣ нашуд' },
+      ops: { serviceDue: 'Хизматрасонӣ лозим', serviceDueHint: 'Таҷҳизоте, ки мӯҳлаташ расидааст', failed: 'Даврҳои номуваффақ', failedHint: 'Дар байни сабтҳои маҷаллаи стерилизатсия', overdue: 'Фармоишҳои дер монда', overdueHint: 'Лаборатория сари вақт барнагардонд', sections: 'Бахшҳо' },
+    },
+  },
+  en: {
+    stock: {
+      reset: 'Clear search and filter',
+      noBatches: 'No batches yet. Record a receipt.',
+      why: { open: 'Why this?', days: '{{onHand}} on hand at {{use}} per day: lasts {{days}} days.', order: 'Order {{value}} = 30 days of use + minimum {{min}} − {{onHand}} on hand, rounded up.' },
+      start: { title: 'The stockroom is empty', hint: 'Three steps and this page starts telling you what to order and how much.', step1: 'Add a material and its minimum level', step2: 'Record a receipt: batch, expiry date, quantity', step3: 'Record what you use. A forecast appears after 3 issues and 14 days of history', add: 'Add the first material', noRights: 'A colleague with permission to edit inventory can add materials.', next: 'Next step: record a receipt, for example for “{{name}}”.' },
+      shelf: { title: 'Expiring soon: use these first', today: 'today', inDays: 'days left: {{days}}', all: 'Show all ({{n}})' },
+      subtitle: 'What to order today', onHand: 'Usable stock', min: 'minimum {{value}}', daysLeft: 'Lasts', days: '{{value}} days', use: 'Daily use: {{value}}',
+      usedWindow: 'Used in 90 days: {{value}}', suggested: 'Order', status: 'Status', actions: 'Actions', noData: 'Not enough data', noDataHint: 'Needs at least 3 issues and 14 days of history',
+      statuses: { out: 'Out of stock', order_now: 'Order now', order_soon: 'Order soon', ok: 'Sufficient', no_data: 'Not enough data' },
+      tiles: { today: 'Order today', todayHint: 'Out, below the minimum, or lasting 7 days or less', soon: 'Order soon', soonHint: 'Lasts 8 to 21 days', expiring: 'Expiring', expiringHint: 'Items with batches expiring within 60 days', noData: 'No forecast', noDataHint: 'Usage history is still too short' },
+      expiring: 'Within 60 days: {{value}}', nearest: 'Nearest expiry: {{date}}', search: 'Search by name', filter: 'Filter by status', all: 'All', nothing: 'Nothing found', emptyHint: 'Add an item, then record a receipt.',
+      formula: 'Daily use = amount issued in the last 90 days / days since the first issue in that window (at most 90). Lasts = usable stock / daily use (whole days, rounded down). Order = 30 days of use + minimum − usable stock (rounded up). Only issues count: receipts and write-offs do not. Expired batches are excluded; upcoming expiry is not deducted from the days.',
+      list: { open: 'Order list', title: 'Order list', date: 'as of {{date}}', includeSoon: 'Include “order soon”', copy: 'Copy', print: 'Print', close: 'Close', empty: 'Nothing to order today.', manual: 'decide the quantity manually (not enough data)', copied: 'List copied', copyFailed: 'Could not copy' },
+      ops: { serviceDue: 'Service due', serviceDueHint: 'Equipment whose service date has arrived', failed: 'Failed cycles', failedHint: 'Among sterilisation log records', overdue: 'Overdue orders', overdueHint: 'Not returned by the laboratory on time', sections: 'Sections' },
+    },
+  },
+} satisfies Messages

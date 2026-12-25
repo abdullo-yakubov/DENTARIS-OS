@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Banknote, Ban, Download, Lock, Printer, Plus, Unlock } from 'lucide-react'
+import { Banknote, Ban, Download, Lock, Printer, Plus, Unlock } from '@/components/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/toast'
 import { ApiError, get, post } from '@/lib/api'
 import { P, useAuth } from '@/lib/auth'
 import { errorMessage } from '@/lib/errors'
+import { useFormat } from '@/lib/format'
 
 interface Shift {
   id: string; openedAt: string; openingAmount: number; closedAt: string | null; expectedAmount: number | null; countedAmount: number | null
@@ -18,7 +19,6 @@ interface Expense { id: string; category: string; amount: number; method: string
 
 const CATEGORIES = ['Rent', 'Utilities', 'Supplies', 'Salary', 'Marketing', 'Equipment', 'Other']
 const METHODS = ['Cash', 'Card', 'Transfer']
-const money = (v: number) => v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 function useRefresh() {
   const qc = useQueryClient()
@@ -27,6 +27,7 @@ function useRefresh() {
 
 export function CashPage() {
   const { t } = useTranslation()
+  const { money, date, dateTime } = useFormat()
   const { can } = useAuth()
   const write = can(P.financeWrite)
   const [opening, setOpening] = useState(false)
@@ -77,7 +78,7 @@ export function CashPage() {
                 <tbody>
                   {expenses.data.map((e) => (
                     <tr key={e.id} className={`border-t border-slate-200 dark:border-slate-700 ${e.voided ? 'text-slate-400 line-through' : ''}`}>
-                      <td className="p-3">{new Date(e.spentAt).toLocaleDateString()}</td>
+                      <td className="p-3">{date(e.spentAt)}</td>
                       <td className="p-3">{t(`cash.categories.${e.category}`)}</td>
                       <td className="p-3">{e.description}{e.voided && <span className="ml-2 no-underline"><Badge tone="danger">{t('cash.voided')}</Badge></span>}</td>
                       <td className="p-3">{t(`cash.methods.${e.method}`)}</td>
@@ -104,7 +105,7 @@ export function CashPage() {
                 <tbody>
                   {shifts.data.filter((s) => s.closedAt).map((s) => (
                     <tr key={s.id} className="border-t border-slate-200 dark:border-slate-700">
-                      <td className="p-3">{new Date(s.openedAt).toLocaleString()}</td>
+                      <td className="p-3">{dateTime(s.openedAt)}</td>
                       <td className="p-3 text-right tabular-nums">{money(s.openingAmount)}</td>
                       <td className="p-3 text-right tabular-nums">{money(s.expectedAmount ?? 0)}</td>
                       <td className="p-3 text-right tabular-nums">{money(s.countedAmount ?? 0)}</td>
@@ -158,6 +159,7 @@ function OpenDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
 
 function CloseDialog({ open, onOpenChange, expected }: { open: boolean; onOpenChange: (o: boolean) => void; expected: number }) {
   const { t } = useTranslation()
+  const { money } = useFormat()
   const [counted, setCounted] = useState('')
   const [note, setNote] = useState('')
   const diff = counted === '' ? null : Number(counted) - expected
@@ -199,6 +201,7 @@ function ExpenseDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
 function VoidDialog({ item, onClose }: { item: Expense | null; onClose: () => void }) {
   const { t } = useTranslation()
+  const { money } = useFormat()
   const [reason, setReason] = useState('')
   const m = useSave(`/api/cash/expenses/${item?.id}/void`, () => ({ reason: reason.trim() }), () => { setReason(''); onClose() })
   return (

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Search } from '@/components/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/errors'
 import type { Paged, Patient } from '@/lib/types'
 import { fullName } from '@/lib/utils'
 import { PatientFormDialog } from './PatientForm'
+import { intlLocale } from '@/lib/format'
 
 const col = createColumnHelper<Patient>()
 const PAGE_SIZE = 20
@@ -35,9 +36,9 @@ export function PatientsPage() {
   const columns = useMemo(() => [
     col.accessor('number', { header: t('patients.number'), cell: (c) => <span className="tabular-nums text-muted">{c.getValue()}</span> }),
     col.display({ id: 'name', header: t('patients.name'), cell: (c) => <Link className="font-medium text-accent hover:underline" to={`/patients/${c.row.original.id}`}>{fullName(c.row.original)}</Link> }),
-    col.accessor('birthDate', { header: t('patients.birthDate'), cell: (c) => c.getValue() ? new Date(c.getValue() as string).toLocaleDateString(i18n.language) : '—' }),
+    col.accessor('birthDate', { header: t('patients.birthDate'), cell: (c) => c.getValue() ? new Date(c.getValue() as string).toLocaleDateString(intlLocale(i18n.language)) : '—' }),
     col.accessor('phone', { header: t('patients.phone'), cell: (c) => c.getValue() ?? '—' }),
-    col.accessor('createdAt', { header: t('patients.created'), cell: (c) => new Date(c.getValue()).toLocaleDateString(i18n.language) }),
+    col.accessor('createdAt', { header: t('patients.created'), cell: (c) => new Date(c.getValue()).toLocaleDateString(intlLocale(i18n.language)) }),
   ], [t, i18n.language])
   const table = useReactTable({ data: query.data?.items ?? [], columns, getCoreRowModel: getCoreRowModel(), manualPagination: true })
   const pages = query.data ? Math.max(1, Math.ceil(query.data.total / PAGE_SIZE)) : 1
@@ -45,7 +46,10 @@ export function PatientsPage() {
   return (
     <div>
       <PageHeader title={t('patients.title')} subtitle={query.data ? `${t('common.total')}: ${query.data.total}` : undefined}
-        actions={can(P.patientsWrite) && <Button onClick={() => setParams({ new: '1' })}><Plus size={16} /> {t('patients.add')}</Button>} />
+        actions={<>
+          {can(P.patientsMerge) && <Button asChild variant="secondary"><Link to="/patients/merge">{t('merge.link')}</Link></Button>}
+          {can(P.patientsWrite) && <Button onClick={() => setParams({ new: '1' })}><Plus size={16} /> {t('patients.add')}</Button>}
+        </>} />
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
           <div className="relative min-w-60 flex-1">

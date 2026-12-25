@@ -1,30 +1,40 @@
 # STATE
 
-Updated: 2026-12-19 · Next tasks: [NEXT.md](NEXT.md) · Evidence: [../audit/EVIDENCE.md](../audit/EVIDENCE.md)
+Updated: 2026-12-25 · Next tasks: [NEXT.md](NEXT.md) · Evidence: [../audit/EVIDENCE.md](../audit/EVIDENCE.md)
 
 ## Current level
-Level 01–03 (foundation) — **technical gate partially passed**. Prompt 02 (levels 04–07) NOT started.
+Product display name is **NOBA**; code, namespaces, database and storage keys stay `Dentalis`. No trademark check.
+Level 01–03 (foundation): technical gate partially passed. Parts of later levels are built (see [REQUIREMENTS.md](REQUIREMENTS.md)). Nothing is medically or legally validated.
 
-## Done and verified
-- Backend builds, 0 warnings / 0 errors (TreatWarningsAsErrors).
-- Clinical slice: versioned medical records + FDI tooth-entry journal (API, EV-008). UI: 2D odontogram + tooth chart panel on patient page (build+lint OK; NOT yet verified in browser, no Vitest/E2E). Medical-record UI (create, edit draft, approve, amend with reason, archive, version history) added, build+lint OK, not browser-verified. 3D: procedural stylised viewer (Three.js, lazy chunk, shared selection with 2D; NOT anatomical, not browser-verified); real anatomical models NOT DONE.
-- MFA/TOTP (EV-012): login second step, /security page, recovery codes; Integration 45/45, E2E PASS.
-- Finance slice: invoices (draft→issued→voided), append-only payment ledger with idempotency keys and reversals, `finance.read/write` permissions, migration `Finance`; UI on patient page (create, issue, void, pay, reverse). EV-010: FinanceTests 6/6, Architecture 5/5, Unit 43/43. Full Integration 39/39 on real PostgreSQL; UI not browser-verified.
-- Earlier full run: Integration 21/21 on real PostgreSQL (Testcontainers).
-- Frontend `tsc -b && vite build` passes; `oxlint` 0 errors.
-- Implemented (code exists + integration tests): first-run organization setup, login/logout/CSRF, RBAC permissions, users, clinic settings, patients (search, archive/restore), appointments (conflict-safe, cancel, status), audit log, health checks, Initial migration, ru/en/tg i18n, app shell, command palette, themes, dashboard, schedule.
+## Round 3 (2026-12-25, EV-036): last verified run
+- New: specialty charts, queue and public board, messages, reports, patient merge, care tasks, MFA policy, file encryption, sterilization recall, payroll and booking fixes, readable audit log.
+- PASS: build, Unit 245, Architecture 5, Security 46, Integration 185, Vitest 238, frontend build, Playwright 6/6 on an empty database, browser walk by role. The migration is applied to the development database.
+- What was not run is listed at the end of EV-036.
+- Run integration tests alone: this machine has 8 GB of memory, and a second stack beside them stopped Docker.
+
+## Previous verified run (2026-12-25, EV-035, before round 3)
+- Backend build 0 warnings / 0 errors; Unit 128/128; Architecture 5/5; Integration 116/116 on real PostgreSQL.
+- Frontend `tsc -b` PASS; Vitest 146/146 (23 files); `vite build` PASS; `npm run lint` exit 0, warnings only.
+- Playwright 6/6 in Edge on a clean, separate database.
+
+## Built in the 2026-12-24/25 rounds
+- NOBA brand, icon set, clock and date block, ru/tg/en text modules, 2D tooth chart, profiles for all roles, schedule load and waiting time, stock forecast (EV-030).
+- Online booking with staff confirmation (EV-031), printable documents and consents (EV-032), doctors' payroll (EV-033).
+- Patient education "what happens if you do not brush": own 3D animation, nine stages, narration and sound; public `/learn`, in-app `/education`; optional sound in the 3D viewer (EV-034).
+
+## Earlier, still valid
+First-run setup, login/CSRF/MFA, RBAC, users, patients, appointments, medical records, tooth journal, anatomical 3D viewer, treatment plans, finance ledger, cash shifts, expenses, inventory (batches, FEFO), equipment/sterilization/lab, waitlist, protected patient files, audit log, encrypted backups, optional AI port (off).
 
 ## Not done / blockers
-- Playwright: smoke only (`frontend/e2e`, EV-004); records/reversal/void flows, a11y and cross-browser not covered. `tests/E2E` stays empty.
-- `tests/Security` empty; OpenTelemetry, protected-file storage, HTTPS deploy config — not implemented.
-- Frontend unit tests: `vitest` configured, no `test` script, no tests — NOT RUN.
-- Competitive research: not done (`docs/research/COMPETITORS.md` is a stub).
-- CI workflow created but never executed on GitHub.
-- No performance baseline measured.
-- Nothing committed yet; work tree is untracked on `main`.
-- Patient file storage (EV-013): upload/download/archive, magic-byte validation, SHA-256 integrity; Integration 52/52, E2E 6/6 PASS.
-- Backup/restore drill (EV-014): scripts/backup.ps1 + restore-verify.ps1 PASS on dev data; backups unencrypted, no schedule, RPO/RTO not yet claimable.
-- Encrypted backups + retention + perf baseline (EV-014 addendum, EV-015): DB-level only; backup task registered (DentalisOS-Backup, 4 h); HTTP load test read-only done (EV-016); shm_size fix verified (EV-016: 0 HTTP 500 at c=50); write and cold-cache load NOT RUN.
-
-- Optional AI port (EV-017): off by default, API-level only; tests PASS (unit 53, arch 5, integration 63); no real model run, no UI.
-- Facilities, waitlist, cash, equipment/sterilization/lab (EV-023..027, Z-report xlsx): integration 78/78, architecture 5/5 PASS; browser check of /facilities, /waitlist, /cash, /operations NOT RUN.
+- Clinical content (dictionaries, tooth numbers, education texts and stages, starter documents) is `UNVALIDATED`: needs a dentist; document texts also need a lawyer.
+- Tajik texts need a native speaker. Browsers usually have no Tajik voice, so narration shows subtitles only.
+- Playwright specs depend on order: `smoke` must be first on an empty database (it runs first-time setup).
+- Only Edge was used for browser checks. Firefox, Safari, a physical phone, a screen reader and an accessibility audit: NOT RUN.
+- `tests/E2E` is empty; OpenTelemetry and HTTPS deploy config are not implemented.
+- CI workflow has never run on GitHub.
+- Competitive research is PARTIAL ([../research/COMPETITORS.md](../research/COMPETITORS.md)).
+- Write and cold-cache load tests NOT RUN.
+- The 2026-12-24/25 work, including round 3, is uncommitted.
+- In production the API should use a database role that does not own the tables: an owner can disable the append-only triggers.
+- `src/Dentalis.Api/storage` is not gitignored and four uploaded files are tracked in git; owner decision needed.
+- EV-029 is referenced by older notes but has no entry in EVIDENCE.md.

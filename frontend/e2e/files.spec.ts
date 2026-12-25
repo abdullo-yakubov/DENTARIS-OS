@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { loginAndCreatePatient, shot } from './helpers'
+import { loginAndCreatePatient, openTab, shot } from './helpers'
 
 test('files: upload, list, download same bytes, reject disguised file, archive', async ({ page }, testInfo) => {
   await loginAndCreatePatient(page)
+  await openTab(page, 'Записи и файлы')
   const marker = `E2E-${Date.now()}`
   const pdf = Buffer.from(`%PDF-1.4\n% ${marker}\n%%EOF`)
   await expect(page.getByRole('heading', { name: 'Файлы и снимки' })).toBeVisible()

@@ -15,7 +15,10 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
                 problem = new ValidationProblemDetails(v.Errors.ToDictionary(k => k.Key, k => k.Value)) { Status = 400, Title = "Validation failed." };
                 break;
             case NotFoundException: problem = new ProblemDetails { Status = 404, Title = "Not found." }; break;
-            case ConflictException c: problem = new ProblemDetails { Status = 409, Title = c.Message }; break;
+            case ConflictException c:
+                problem = new ProblemDetails { Status = 409, Title = c.Message };
+                if (c.Code is not null) problem.Extensions["code"] = c.Code;
+                break;
             case AiUnavailableException: problem = new ProblemDetails { Status = 503, Title = "AI provider is unavailable." }; break;
             case ForbiddenException: problem = new ProblemDetails { Status = 403, Title = "Forbidden." }; break;
             case BadHttpRequestException: problem = new ProblemDetails { Status = 400, Title = "Bad request." }; break;

@@ -5,6 +5,7 @@ using Dentalis.Api.Security;
 using Dentalis.Application.Abstractions;
 using Dentalis.Infrastructure;
 using Dentalis.Infrastructure.Identity;
+using Dentalis.Infrastructure.Modules;
 using Dentalis.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
@@ -16,8 +17,12 @@ builder.Host.UseSerilog((ctx, lc) => lc.ReadFrom.Configuration(ctx.Configuration
 
 var cfg = builder.Configuration;
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();
+builder.Services.AddScoped<ClaimsTenantContext>();
+builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<ClaimsTenantContext>());
+builder.Services.AddScoped<IPublicTenantScope>(sp => sp.GetRequiredService<ClaimsTenantContext>());
 builder.Services.AddDentalisPersistence(cfg);
+builder.Services.AddSpecialtyModule(cfg).AddQueueModule(cfg).AddReportsModule(cfg).AddSecurityModule(cfg).AddBackofficeModule(cfg).AddCareTasksModule(cfg);
+builder.Services.AddPatientMergeModule(cfg);   // after persistence: its encrypting IFileStore must be the last registration
 builder.Services.Configure<SetupOptions>(cfg.GetSection("Setup"));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
@@ -56,6 +61,13 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    foreach (var (name, key, fallback) in new[] { ("public-read", "Security:PublicReadPermitPerMinute", 60), ("public-write", "Security:PublicWritePermitPerMinute", 5) })
+    {
+        var limit = cfg.GetValue(key, fallback);
+        o.AddPolicy(name, ctx => RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    }
     var apiLimit = cfg.GetValue("Security:ApiPermitPerMinute", 1200);
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -80,11 +92,12 @@ if (cfg.GetValue("Hosting:TrustForwardedHeaders", false))
 app.UseExceptionHandler();
 app.UseSecurityHeaders();
 if (secureCookies) app.UseHsts();
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(o => o.GetMessageTemplateProperties = RequestLogRedaction.Properties);
 app.UseStaticFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMfaPolicy();
 app.UseApiCsrf();
 
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
@@ -93,11 +106,25 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = r => r
 app.MapAuthEndpoints();
 app.MapMfaEndpoints();
 app.MapBusinessEndpoints();
+app.MapProfileEndpoints();
+app.MapScheduleEndpoints();
+app.MapForecastEndpoints();
+app.MapPayrollEndpoints();
+app.MapBookingEndpoints();
+app.MapDocumentEndpoints();
+app.MapSpecialtyEndpoints();
+app.MapQueueEndpoints();
+app.MapMessageEndpoints();
+app.MapReportsEndpoints();
+app.MapPatientMergeEndpoints();
+app.MapSecurityEndpoints();
+app.MapCareTasksEndpoints();
 
 // Single-container distribution: the built SPA lives in wwwroot. Absent in development (Vite serves it).
 if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "", "index.html")))
 {
-    app.MapFallbackToFile("{*path:regex(^(?!api/|health/).*$)}", "index.html");   // unknown /api and /health paths stay 404
+    app.MapFallbackToFile("/", "index.html");   // the regex constraint below rejects an empty path
+    app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/|health/).*$)}", "index.html");   // nonfile: otherwise the route wins over UseStaticFiles and assets come back as HTML; unknown /api and /health paths stay 404
 }
 
 app.Run();

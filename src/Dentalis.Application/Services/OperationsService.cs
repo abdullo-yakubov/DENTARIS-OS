@@ -1,4 +1,5 @@
 using Dentalis.Application.Abstractions;
+using Dentalis.Application.Scheduling;
 using Dentalis.Contracts;
 using Dentalis.Domain.Inventory;
 using Microsoft.EntityFrameworkCore;
@@ -8,12 +9,12 @@ namespace Dentalis.Application.Services;
 /// <summary>Equipment register, sterilisation journal (append-only) and dental-lab orders.</summary>
 public sealed class OperationsService(IAppDbContext db, ITenantContext tenant, IAuditWriter audit, TimeProvider clock)
 {
-    private DateOnly Today() => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+    private Task<DateOnly> TodayAsync(CancellationToken ct) => db.TodayAsync(clock, ct);
 
     // ---- equipment
     public async Task<IReadOnlyList<EquipmentDto>> EquipmentAsync(CancellationToken ct)
     {
-        var today = Today();
+        var today = await TodayAsync(ct);
         var rows = await db.Equipment.AsNoTracking().Where(e => e.IsActive).OrderBy(e => e.Name).ToListAsync(ct);
         return rows.Select(e => Map(e, today)).ToList();
     }
@@ -25,17 +26,18 @@ public sealed class OperationsService(IAppDbContext db, ITenantContext tenant, I
         db.Equipment.Add(e);
         audit.Record("equipment.added", nameof(Equipment), e.Id.ToString());
         await db.SaveChangesAsync(ct);
-        return Map(e, Today());
+        return Map(e, await TodayAsync(ct));
     }
 
     public async Task<EquipmentDto> ServiceAsync(Guid id, ServiceRequest r, CancellationToken ct)
     {
         var e = await db.Equipment.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
-        if (r.DoneOn > Today()) throw Invalid(nameof(r.DoneOn), "Service date cannot be in the future.");
+        var today = await TodayAsync(ct);
+        if (r.DoneOn > today) throw Invalid(nameof(r.DoneOn), "Service date cannot be in the future.");
         Conflicting(() => e.RecordService(r.DoneOn, r.NextServiceOn), nameof(r.NextServiceOn));
         audit.Record("equipment.serviced", nameof(Equipment), id.ToString());
         await db.SaveChangesAsync(ct);
-        return Map(e, Today());
+        return Map(e, today);
     }
 
     public async Task ArchiveEquipmentAsync(Guid id, CancellationToken ct)
@@ -73,7 +75,7 @@ public sealed class OperationsService(IAppDbContext db, ITenantContext tenant, I
     // ---- lab orders
     public async Task<IReadOnlyList<LabOrderDto>> LabOrdersAsync(bool openOnly, CancellationToken ct)
     {
-        var today = Today();
+        var today = await TodayAsync(ct);
         var q = db.LabOrders.AsNoTracking().AsQueryable();
         if (openOnly) q = q.Where(o => o.Status == LabOrderStatus.Sent);
         var rows = await (from o in q
@@ -88,30 +90,32 @@ public sealed class OperationsService(IAppDbContext db, ITenantContext tenant, I
         var p = await db.Patients.AsNoTracking().SingleOrDefaultAsync(x => x.Id == r.PatientId && !x.IsArchived, ct)
             ?? throw Invalid(nameof(r.PatientId), "Patient not found.");
         new Validator().Check(r.Tooth is null or (>= 11 and <= 85), nameof(r.Tooth), "Invalid FDI tooth number.").ThrowIfInvalid();
-        var o = Run(() => LabOrder.Create(p.Id, r.LabName, r.WorkType, r.Tooth, r.SentOn ?? Today(), r.DueOn, r.Cost), nameof(r.DueOn));
+        var today = await TodayAsync(ct);
+        var o = Run(() => LabOrder.Create(p.Id, r.LabName, r.WorkType, r.Tooth, r.SentOn ?? today, r.DueOn, r.Cost), nameof(r.DueOn));
         db.LabOrders.Add(o);
         audit.Record("lab.order.sent", nameof(LabOrder), o.Id.ToString());
         await db.SaveChangesAsync(ct);
-        return Map(o, $"{p.LastName} {p.FirstName}", Today());
+        return Map(o, $"{p.LastName} {p.FirstName}", today);
     }
 
     public Task<LabOrderDto> ReceiveAsync(Guid id, ReceiveLabRequest r, CancellationToken ct) =>
-        CloseAsync(id, "lab.order.received", o => o.Receive(r.ReceivedOn ?? Today()), ct);
+        CloseAsync(id, "lab.order.received", (o, today) => o.Receive(r.ReceivedOn ?? today), ct);
 
     public Task<LabOrderDto> CancelLabAsync(Guid id, string reason, CancellationToken ct)
     {
         new Validator().Required(reason, nameof(reason), 500).ThrowIfInvalid();
-        return CloseAsync(id, "lab.order.cancelled", o => o.Cancel(reason), ct);
+        return CloseAsync(id, "lab.order.cancelled", (o, _) => o.Cancel(reason), ct);
     }
 
-    private async Task<LabOrderDto> CloseAsync(Guid id, string action, Action<LabOrder> change, CancellationToken ct)
+    private async Task<LabOrderDto> CloseAsync(Guid id, string action, Action<LabOrder, DateOnly> change, CancellationToken ct)
     {
         var o = await db.LabOrders.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException();
-        Conflicting(() => change(o), "reason");
+        var today = await TodayAsync(ct);
+        Conflicting(() => change(o, today), "reason");
         audit.Record(action, nameof(LabOrder), id.ToString());
         await db.SaveChangesAsync(ct);
         var p = await db.Patients.AsNoTracking().SingleAsync(x => x.Id == o.PatientId, ct);
-        return Map(o, $"{p.LastName} {p.FirstName}", Today());
+        return Map(o, $"{p.LastName} {p.FirstName}", today);
     }
 
     private static EquipmentDto Map(Equipment e, DateOnly today) =>

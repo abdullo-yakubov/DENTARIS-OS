@@ -1,31 +1,57 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { CalendarCheckIcon, Monitor, Moon, Sun } from '@/components/icons'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { Button, Card, ErrorState, Field, Input, PageHeader, Select, Skeleton } from '@/components/ui/primitives'
 import { useToast } from '@/components/ui/toast'
 import { LANGS } from '@/i18n'
 import { get, put } from '@/lib/api'
+import { P, useAuth } from '@/lib/auth'
 import { errorMessage, fieldErrors } from '@/lib/errors'
 import { useTheme, type ThemeMode } from '@/lib/theme'
 import type { ClinicSettings } from '@/lib/types'
 import { cn, emptyToNull } from '@/lib/utils'
+import { MfaPolicySection } from '../auth/MfaPolicySection'
+import { BoardSettingsSection } from '../queue/BoardSettingsSection'
 import { Facilities } from './Facilities'
 
 const CURRENCIES = ['TJS', 'RUB', 'USD', 'EUR', 'UZS', 'KZT']
 
 export function SettingsPage() {
   const { t } = useTranslation()
+  const { can } = useAuth()
   const q = useQuery({ queryKey: ['clinic-settings'], queryFn: () => get<ClinicSettings>('/api/clinic') })
   return (
     <div>
       <PageHeader title={t('settings.title')} />
       {q.isError ? <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} /> : q.data ? <SettingsForm s={q.data} /> : <Skeleton className="h-96" />}
+      <BookingCard />
       <Facilities />
+      {can(P.clinicManage) && <BoardSettingsSection />}
+      <MfaPolicySection />
       <Appearance />
     </div>
+  )
+}
+
+function BookingCard() {
+  const { t } = useTranslation()
+  const { can } = useAuth()
+  if (!can(P.clinicManage)) return null
+  return (
+    <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-5">
+      <div className="flex min-w-0 items-start gap-3">
+        <CalendarCheckIcon size={22} className="mt-0.5 shrink-0 text-brand" aria-hidden />
+        <div>
+          <h2 className="font-semibold">{t('shell.bookingCard.title')}</h2>
+          <p className="text-sm text-muted">{t('shell.bookingCard.text')}</p>
+        </div>
+      </div>
+      <Button asChild variant="secondary" className="h-11"><Link to="/booking">{t('shell.bookingCard.open')}</Link></Button>
+    </Card>
   )
 }
 

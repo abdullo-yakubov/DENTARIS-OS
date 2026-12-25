@@ -1,0 +1,18 @@
+.clock-dial { filter: drop-shadow(0 10px 18px color-mix(in srgb, #071426 22%, transparent)); }
+.dark .clock-dial { filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.55)); }
+.clock-face-in { stop-color: var(--surface); }
+.clock-face-out { stop-color: var(--surface-2); }
+.clock-rim { fill: none; stroke: var(--line); stroke-width: 2; }
+.clock-bezel { fill: none; stroke: color-mix(in srgb, var(--fg) 7%, transparent); stroke-width: 6; }
+.clock-tick { stroke: var(--muted); stroke-width: 0.8; opacity: 0.55; }
+.clock-tick-hour { stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; }
+.clock-numeral { fill: var(--muted); font-size: 13px; font-weight: 600; }
+/* Too small to read on the compact dial. */
+@media (max-width: 63.99rem) { .clock-numeral { display: none; } }
+.clock-workday { fill: none; stroke: var(--brand); stroke-width: 5; stroke-linecap: round; opacity: 0.75; }
+.clock-hand { stroke: var(--fg); stroke-linecap: round; }
+.clock-cap { fill: var(--fg); }
+.clock-second { transform-box: view-box; transform-origin: 100px 100px; animation: clock-sweep 60s linear infinite; }
+.clock-second-line { stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
+.clock-second-cap { fill: var(--accent); }
+@keyframes clock-sweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

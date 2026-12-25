@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* DENTALIS design tokens: Deep Navy / Clinical Teal / Medical Blue / Ice White */
+/* NOBA design tokens: Deep Navy / Clinical Teal / Medical Blue / Ice White */
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
   --color-navy-950: #071426;
@@ -36,34 +36,47 @@
 }
 
 :root {
-  --bg: #f7fafc;
+  --bg: #f3f8f9;
   --surface: #ffffff;
-  --surface-2: #eef4f9;
-  --line: #d6e2ec;
-  --fg: #0b1f3a;
-  --muted: #526580;
-  --brand: #0d9488;
+  --surface-2: #e9f2f4;
+  --line: #cfdfe4;
+  --fg: #12304a;
+  --muted: #4c647a;
+  --brand: #0b7a7c;
   --brand-fg: #ffffff;
-  --accent: #1d6fdc;
+  --accent: #2467b8;
   --danger: #c0392b;
   --warning: #a55c00;
-  --success: #0f766e;
+  --success: #1d7452;
   color-scheme: light;
 }
 .dark {
-  --bg: #071426;
-  --surface: #0d2039;
-  --surface-2: #12294a;
-  --line: #22406a;
-  --fg: #e8f0f8;
-  --muted: #9bb0c8;
-  --brand: #2dd4bf;
-  --brand-fg: #04201c;
-  --accent: #6aa6f5;
+  --bg: #0a1a2c;
+  --surface: #10263c;
+  --surface-2: #17324b;
+  --line: #274660;
+  --fg: #e6eff4;
+  --muted: #9db4c6;
+  --brand: #5fd3c6;
+  --brand-fg: #06231f;
+  --accent: #86b6f0;
   --danger: #ff8a7a;
   --warning: #f5b94e;
-  --success: #4fd1b8;
+  --success: #7bd3a4;
   color-scheme: dark;
+  /* the utilities read these; repeated so that a dark area inside a light page works too */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
 }
 
 html, body, #root { height: 100%; }
@@ -94,12 +107,7 @@ body::before {
 .card-glass:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(11 31 58 / 0.08), 0 16px 34px -14px rgb(11 31 58 / 0.28); }
 .text-gradient { background: linear-gradient(90deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-@keyframes icon-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-4deg); } }
-@keyframes icon-pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 35%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-.icon-anim { animation: icon-float 3.6s ease-in-out infinite; transform-origin: center; }
-.icon-chip { animation: icon-pulse-ring 2.8s ease-out infinite; }
-.card-glass:hover .icon-anim { animation-duration: 1.2s; }
 .rise-in > * { animation: rise-in 0.5s cubic-bezier(.2,.8,.2,1) both; }
 .rise-in > *:nth-child(2) { animation-delay: 60ms; } .rise-in > *:nth-child(3) { animation-delay: 120ms; } .rise-in > *:nth-child(4) { animation-delay: 180ms; }
 .rise-in > *:nth-child(5) { animation-delay: 240ms; } .rise-in > *:nth-child(6) { animation-delay: 300ms; }

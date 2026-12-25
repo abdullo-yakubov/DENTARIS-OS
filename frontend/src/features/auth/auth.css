@@ -1,0 +1,17 @@
+.auth-panel { background: linear-gradient(155deg, #0d3148 0%, #0a1d36 55%, #071426 100%); }
+
+.auth-art { position: absolute; z-index: -1; overflow: visible; pointer-events: none; width: 16rem; height: 16rem; left: 42%; top: -3.5rem; }
+@media (min-width: 1024px) {
+  .auth-art { width: min(34rem, 82%); height: auto; aspect-ratio: 1; left: auto; right: -4%; top: 14%; }
+}
+.auth-art-grid { fill: none; stroke: rgb(143 240 224 / 0.1); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.auth-art-fill { fill: rgb(95 211 198 / 0.07); }
+.auth-art-line { fill: none; stroke: rgb(143 240 224 / 0.45); stroke-width: 0.25; stroke-linejoin: round; }
+.auth-art-point { fill: #8ff0e0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-art-line { stroke-dasharray: 1; animation: auth-draw 1.8s 0.2s cubic-bezier(.45, .05, .25, 1) both; }
+}
+@keyframes auth-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (forced-colors: active) { .auth-art { display: none; } }

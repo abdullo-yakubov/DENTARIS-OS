@@ -44,6 +44,8 @@ public sealed class SterilizationCycle : Entity, ITenantOwned
     public Guid OperatorId { get; private set; }
     public bool Passed { get; private set; }
     public string? Note { get; private set; }
+    /// <summary>Code printed on the packs of this cycle. Unique per organization because the batch code is.</summary>
+    public string PackLabel => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"ST-{RunAt:yyyyMMdd}-{BatchCode}");
 
     public static SterilizationCycle Create(Guid equipmentId, string batchCode, string program, DateTimeOffset runAt, Guid operatorId, bool passed, string? note)
     {

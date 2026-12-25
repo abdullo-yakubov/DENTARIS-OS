@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from '@/components/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, ErrorState, Field, Input, PageHeader, Skeleton } from '@/components/ui/primitives'
 import { useToast } from '@/components/ui/toast'
 import { get, post } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
+import { QrCode } from './QrCode'
 
 interface MfaStatus { enabled: boolean; recoveryCodesLeft: number }
 interface MfaSetup { sharedKey: string; otpAuthUri: string }
@@ -29,7 +30,7 @@ function MfaCard() {
   const [codes, setCodes] = useState<string[] | null>(null) // shown once, kept only in component state
   const [code, setCode] = useState(''); const [password, setPassword] = useState('')
   const [disabling, setDisabling] = useState(false)
-  const done = () => { setCode(''); setPassword(''); void qc.invalidateQueries({ queryKey: ['mfa'] }) }
+  const done = () => { setCode(''); setPassword(''); void qc.invalidateQueries({ queryKey: ['mfa'] }); void qc.invalidateQueries({ queryKey: ['mfa-requirement'] }) }
   const onError = (e: unknown) => toast.error(errorMessage(e, t))
 
   const start = useMutation({ mutationFn: () => post<MfaSetup>('/api/auth/mfa/setup'), onSuccess: setSetup, onError })
@@ -67,7 +68,8 @@ function MfaCard() {
           {setup && (
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); enable.mutate() }}>
               <p>{t('security.setupHint')}</p>
-              <p className="text-xs text-muted">{t('security.qrNote')}</p>
+              <QrCode value={setup.otpAuthUri} label={t('security2fa.qr.label')} />
+              <p className="text-xs text-muted">{t('security2fa.qr.hint')}</p>
               <Field label={t('security.sharedKey')}>{(a) => <Input {...a} readOnly className="font-mono" value={setup.sharedKey} onFocus={(e) => e.target.select()} />}</Field>
               <Field label={t('login2.code')}>{(a) => <Input {...a} required autoComplete="one-time-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} />}</Field>
               <Button type="submit" loading={enable.isPending}>{t('security.confirm')}</Button>
@@ -87,7 +89,7 @@ function MfaCard() {
                   <div className="flex flex-wrap gap-2">
                     <Button type="submit" variant="danger" loading={disable.isPending}>{t('security.disable')}</Button>
                     <Button type="button" variant="secondary" disabled={!code} loading={regen.isPending} onClick={() => regen.mutate()}>{t('security.regen')}</Button>
-                    <Button type="button" variant="ghost" onClick={() => setDisabling(false)}>{'×'}</Button>
+                    <Button type="button" variant="ghost" onClick={() => setDisabling(false)}>{t('common.cancel')}</Button>
                   </div>
                 </form>)}
             </>)}

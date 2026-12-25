@@ -12,7 +12,7 @@ namespace Dentalis.Api.Endpoints;
 /// <summary>TOTP second factor (RFC 6238) on top of ASP.NET Identity. Secrets and recovery codes are never logged or audited.</summary>
 public static class MfaEndpoints
 {
-    private const string Issuer = "Dentalis OS";
+    private const string Issuer = "NOBA Dental OS";
 
     public static void MapMfaEndpoints(this IEndpointRouteBuilder app)
     {

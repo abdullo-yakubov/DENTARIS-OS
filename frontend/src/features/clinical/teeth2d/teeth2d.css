@@ -1,0 +1,91 @@
+.t2d {
+  --t2d-enamel-light: #ffffff;
+  --t2d-enamel-mid: #eef4f5;
+  --t2d-enamel-edge: #cbdbe3;
+  --t2d-dentine-light: #f8ecd0;
+  --t2d-dentine-edge: #d4ba87;
+  --t2d-gum: #d9707c;
+  --t2d-line: #4f667d;
+  --t2d-shade: rgb(11 31 58 / 0.14);
+  --t2d-ink: #10263c;
+  --t2d-halo: #ffffff;
+}
+.dark .t2d {
+  --t2d-enamel-light: #eef6f8;
+  --t2d-enamel-mid: #c9dbe3;
+  --t2d-enamel-edge: #93abba;
+  --t2d-dentine-light: #cdb88c;
+  --t2d-dentine-edge: #877250;
+  --t2d-gum: #b4525f;
+  --t2d-line: #a8bccd;
+  --t2d-shade: rgb(0 0 0 / 0.45);
+}
+.t2d-enamel-light { stop-color: var(--t2d-enamel-light); }
+.t2d-enamel-mid { stop-color: var(--t2d-enamel-mid); }
+.t2d-enamel-edge { stop-color: var(--t2d-enamel-edge); }
+.t2d-dentine-light { stop-color: var(--t2d-dentine-light); }
+.t2d-dentine-edge { stop-color: var(--t2d-dentine-edge); }
+.t2d-gum-far { stop-color: var(--t2d-gum); stop-opacity: 0; }
+.t2d-gum-near { stop-color: var(--t2d-gum); stop-opacity: 0.55; }
+
+.t2d-outline { stroke: var(--t2d-line); stroke-width: 0.8; stroke-linejoin: round; }
+.t2d-back { opacity: 0.6; }
+.t2d-shadow { fill: var(--t2d-shade); }
+.t2d-neck { fill: none; stroke: var(--t2d-line); stroke-width: 1.1; stroke-linecap: round; }
+.t2d-groove { fill: none; stroke: var(--t2d-line); stroke-width: 0.7; stroke-linecap: round; opacity: 0.6; pointer-events: none; }
+.t2d-gloss { fill: #fff; opacity: 0.75; }
+.t2d-ghost { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 1.8; pointer-events: none; }
+
+/* Kind marks */
+.t2d-texture { fill: none; stroke: var(--t2d-ink); stroke-width: 0.8; opacity: 0.55; }
+.t2d-dots { stroke-width: 1.5; stroke-linecap: round; }
+.t2d-patch { opacity: 0.68; }
+.t2d-rim { stroke: var(--t2d-ink); stroke-width: 0.6; }
+.t2d-planned { stroke-dasharray: 2 1.4; }
+.t2d-behind { stroke-dasharray: 0.6 1.2; stroke-linecap: round; }
+.t2d-planned-zone { fill: none; stroke: var(--t2d-ink); stroke-width: 1.8; stroke-dasharray: 2.5 1.8; }
+
+/* Conditions */
+.t2d-caries { fill: #5a3418; stroke: #2a1606; stroke-width: 0.7; pointer-events: none; }
+.t2d-filling { fill: #8796a5; stroke: var(--t2d-ink); stroke-width: 0.9; pointer-events: none; }
+.t2d-filling.t2d-planned { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+.t2d-cap { fill: rgb(214 165 60 / 0.42); stroke: #8a6414; stroke-width: 1.8; stroke-linejoin: round; }
+.t2d-cap-planned { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 3 2; stroke-linejoin: round; }
+.t2d-implant { fill: #93a3b3; stroke: var(--t2d-ink); stroke-width: 0.9; }
+.t2d-thread { fill: none; stroke: var(--t2d-ink); stroke-width: 1.1; }
+.t2d-implant-planned { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 2.5 1.6; }
+.t2d-canal { fill: none; stroke: #a3293d; stroke-width: 1.8; stroke-linecap: round; }
+.t2d-extraction { fill: none; stroke: var(--danger); stroke-width: 2; stroke-dasharray: 4 2.5; stroke-linecap: round; }
+.t2d-badge-back { fill: var(--surface); }
+
+.t2d-column { transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
+.t2d-column:hover { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.t2d-selected, .t2d-selected:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); border-color: var(--brand); }
+.t2d-dimmed { opacity: 0.3; }
+.t2d-tooth { transition: transform 0.18s ease; }
+.t2d-column button:hover .t2d-tooth, .t2d-column button:focus-visible .t2d-tooth { transform: scale(1.04); }
+
+.t2d-zone { fill: transparent; stroke: var(--t2d-line); stroke-width: 0.45; cursor: pointer; transition: fill 0.15s ease; }
+.t2d-zone:hover { fill: color-mix(in srgb, var(--brand) 22%, transparent); }
+.t2d-zone:focus { outline: none; }
+.t2d-zone:focus-visible { stroke: var(--accent); stroke-width: 3; }
+.t2d-rim-outline { fill: none; stroke: var(--t2d-line); stroke-width: 1.1; stroke-linejoin: round; pointer-events: none; }
+.t2d-fill { pointer-events: none; transition: opacity 0.2s ease; }
+.t2d-letter { fill: var(--t2d-ink); stroke: var(--t2d-halo); stroke-width: 1.4; paint-order: stroke; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.t2d-picked { fill: color-mix(in srgb, var(--brand) 30%, transparent); stroke: var(--brand); stroke-width: 2.2; stroke-linejoin: round; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t2d-column, .t2d-tooth, .t2d-zone, .t2d-fill { transition: none; }
+  .t2d-column button:hover .t2d-tooth, .t2d-column button:focus-visible .t2d-tooth { transform: none; }
+}
+
+@media print {
+  .t2d, .dark .t2d {
+    --t2d-enamel-light: #fff; --t2d-enamel-mid: #f1f5f6; --t2d-enamel-edge: #d5e3ea;
+    --t2d-dentine-light: #f6e9cc; --t2d-dentine-edge: #d9c193; --t2d-line: #33475b; --t2d-shade: transparent;
+    --surface: #fff; --fg: #000; --muted: #333;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .t2d-quadrant { break-inside: avoid; }
+  .t2d-noprint { display: none; }
+}

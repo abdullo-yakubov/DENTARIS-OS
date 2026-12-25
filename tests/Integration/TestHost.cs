@@ -23,6 +23,9 @@ public sealed class DentalisFactory : WebApplicationFactory<Program>, IAsyncLife
             ["ConnectionStrings__Dentalis"] = _pg.GetConnectionString(),
             ["Setup__AllowMultipleOrganizations"] = "true",
             ["Security__AuthPermitPerMinute"] = "100000",
+            ["Security__ApiPermitPerMinute"] = "1000000",
+            ["Security__PublicReadPermitPerMinute"] = "100000",
+            ["Security__PublicWritePermitPerMinute"] = "100000",
             ["Security__SessionValidationSeconds"] = "0",
             ["Storage__Root"] = StorageRoot,
         };

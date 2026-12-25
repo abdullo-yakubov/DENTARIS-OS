@@ -1,4 +1,5 @@
 using Dentalis.Application.Abstractions;
+using Dentalis.Application.Scheduling;
 using Dentalis.Contracts;
 using Dentalis.Domain.Inventory;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public sealed class InventoryService(IAppDbContext db, ITenantContext tenant, IA
 
     public async Task<IReadOnlyList<StockItemDto>> ListAsync(CancellationToken ct)
     {
-        var today = Today();
+        var today = await TodayAsync(ct);
         var items = await db.StockItems.AsNoTracking().Where(i => !i.IsArchived).OrderBy(i => i.Name).ToListAsync(ct);
         var batches = await db.StockBatches.AsNoTracking().Where(b => b.Remaining > 0)
             .Select(b => new { b.ItemId, b.Remaining, b.ExpiresOn }).ToListAsync(ct);
@@ -44,7 +45,7 @@ public sealed class InventoryService(IAppDbContext db, ITenantContext tenant, IA
     public async Task<IReadOnlyList<StockBatchDto>> BatchesAsync(Guid itemId, CancellationToken ct)
     {
         await EnsureItemAsync(itemId, ct);
-        var today = Today();
+        var today = await TodayAsync(ct);
         var rows = await db.StockBatches.AsNoTracking().Where(b => b.ItemId == itemId)
             .OrderBy(b => b.ExpiresOn == null).ThenBy(b => b.ExpiresOn).ThenBy(b => b.CreatedAt).ToListAsync(ct);
         return rows.Select(b => new StockBatchDto(b.Id, b.BatchNumber, b.ExpiresOn, b.Received, b.Remaining, b.UnitCost, b.IsExpired(today))).ToList();
@@ -53,10 +54,11 @@ public sealed class InventoryService(IAppDbContext db, ITenantContext tenant, IA
     public async Task<StockBatchDto> ReceiveAsync(Guid itemId, ReceiveStockRequest r, CancellationToken ct)
     {
         await EnsureItemAsync(itemId, ct);
+        var today = await TodayAsync(ct);
         new Validator().Required(r.BatchNumber, nameof(r.BatchNumber), 64)
             .Check(r.Quantity > 0 && r.Quantity <= MaxQuantity, nameof(r.Quantity), "Must be between 0 and 1,000,000.")
             .Check(r.UnitCost is >= 0 and <= 100_000_000m, nameof(r.UnitCost), "Out of range.")
-            .Check(r.ExpiresOn is null || r.ExpiresOn >= Today(), nameof(r.ExpiresOn), "The batch is already expired.").ThrowIfInvalid();
+            .Check(r.ExpiresOn is null || r.ExpiresOn >= today, nameof(r.ExpiresOn), "The batch is already expired.").ThrowIfInvalid();
         var batch = Domain(() => StockBatch.Create(itemId, r.BatchNumber, r.ExpiresOn, r.Quantity, r.UnitCost));
         db.StockBatches.Add(batch);
         db.StockMovements.Add(StockMovement.Create(itemId, batch.Id, MovementKind.Receipt, r.Quantity, null, RequireUser()));
@@ -71,7 +73,7 @@ public sealed class InventoryService(IAppDbContext db, ITenantContext tenant, IA
         await EnsureItemAsync(itemId, ct);
         new Validator().Check(r.Quantity > 0 && r.Quantity <= MaxQuantity, nameof(r.Quantity), "Must be between 0 and 1,000,000.")
             .Optional(r.Reason, nameof(r.Reason), 500).ThrowIfInvalid();
-        var today = Today();
+        var today = await TodayAsync(ct);
         var batches = (await db.StockBatches.Where(b => b.ItemId == itemId && b.Remaining > 0).ToListAsync(ct))
             .Where(b => !b.IsExpired(today))
             .OrderBy(b => b.ExpiresOn is null).ThenBy(b => b.ExpiresOn).ThenBy(b => b.CreatedAt).ToList();
@@ -119,7 +121,7 @@ public sealed class InventoryService(IAppDbContext db, ITenantContext tenant, IA
     }
 
     private static StockMovementDto ToDto(StockMovement m, string batch) => new(m.Id, m.BatchId, batch, m.Kind.ToString(), m.Quantity, m.Reason, m.UserId, m.CreatedAt);
-    private DateOnly Today() => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+    private Task<DateOnly> TodayAsync(CancellationToken ct) => db.TodayAsync(clock, ct);
     private Guid RequireUser() => tenant.UserId ?? throw new ForbiddenException("No user in context.");
     private async Task EnsureItemAsync(Guid id, CancellationToken ct)
     { if (!await db.StockItems.AnyAsync(i => i.Id == id, ct)) throw new NotFoundException(); }

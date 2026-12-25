@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Armchair, Building2, DoorOpen, Plus } from 'lucide-react'
+import { Armchair, Building2, DoorOpen, Plus } from '@/components/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, ErrorState, Input, Skeleton } from '@/components/ui/primitives'

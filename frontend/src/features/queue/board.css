@@ -1,0 +1,13 @@
+@keyframes queue-called {
+  0% { transform: scale(0.9); opacity: 0; }
+  45% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes queue-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  100% { box-shadow: 0 0 0 1.5rem transparent; }
+}
+.queue-called-in { animation: queue-called 900ms ease-out both, queue-ring 1.6s ease-out 900ms 4; }
+@media (prefers-reduced-motion: reduce) {
+  .queue-called-in { animation: none; }
+}

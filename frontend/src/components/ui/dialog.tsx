@@ -1,5 +1,5 @@
 import * as D from '@radix-ui/react-dialog'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -1,0 +1,66 @@
+/* NOBA icon motion. A part with .nb-m plays once while an interactive ancestor is
+   hovered / focus-visible, and loops when the icon has `animate`. Width and height
+   are never set here, so utility classes keep sizing the svg. */
+
+.nb-icon .nb-m { transform-box: fill-box; transform-origin: center; }
+
+/* One depth for the whole family; dark surfaces need a little more of it to read. */
+.nb-icon .nb-soft { fill-opacity: var(--nb-soft, 0.17); }
+.dark { --nb-soft: 0.24; }
+
+:is(a, button, [role='menuitem'], .icon-host):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible) .nb-icon .nb-m {
+  animation: var(--nb-k) var(--nb-d, 0.7s) ease-in-out var(--nb-delay, 0s) 1 both;
+}
+svg.nb-icon.nb-live .nb-m.nb-m {
+  animation: var(--nb-k) var(--nb-d, 0.7s) ease-in-out var(--nb-delay, 0s) infinite both;
+}
+
+.nb-swing { --nb-k: nb-swing; --nb-d: 0.9s; }
+.nb-wiggle { --nb-k: nb-wiggle; }
+.nb-gear { --nb-k: nb-gear; --nb-d: 0.8s; }
+.nb-flip { --nb-k: nb-flip; --nb-d: 0.9s; }
+.nb-spin { --nb-k: nb-spin; --nb-d: 1.1s; }
+.nb-sweep { --nb-k: nb-sweep; --nb-d: 0.9s; }
+.nb-beat { --nb-k: nb-beat; }
+.nb-pop { --nb-k: nb-pop; --nb-d: 0.55s; }
+.nb-draw { --nb-k: nb-draw; --nb-d: 0.8s; }
+.nb-up { --nb-k: nb-up; }
+.nb-down { --nb-k: nb-down; }
+.nb-left { --nb-k: nb-left; }
+.nb-right { --nb-k: nb-right; }
+.nb-grow-out { --nb-k: nb-grow-out; }
+.nb-shrink-in { --nb-k: nb-shrink-in; }
+.nb-feed { --nb-k: nb-feed; --nb-d: 0.9s; }
+.nb-rise { --nb-k: nb-rise; --nb-d: 0.6s; }
+.nb-blink { --nb-k: nb-blink; }
+.nb-swivel { --nb-k: nb-swivel; }
+.nb-write { --nb-k: nb-write; --nb-d: 0.8s; }
+.nb-scan { --nb-k: nb-scan; --nb-d: 1s; }
+.nb-recline { --nb-k: nb-recline; --nb-d: 0.9s; }
+
+@keyframes nb-swing { 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } 0%, 100% { transform: none; } }
+@keyframes nb-wiggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } 0%, 100% { transform: none; } }
+@keyframes nb-gear { from { transform: rotate(0deg); } to { transform: rotate(60deg); } }
+@keyframes nb-flip { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+@keyframes nb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes nb-sweep { 0% { transform: rotate(-90deg); } 70% { transform: rotate(10deg); } 100% { transform: none; } }
+@keyframes nb-beat { 25% { transform: scale(1.14); } 45% { transform: scale(0.96); } 65% { transform: scale(1.07); } 0%, 100% { transform: none; } }
+@keyframes nb-pop { 0% { transform: scale(0.6); } 65% { transform: scale(1.16); } 100% { transform: none; } }
+@keyframes nb-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes nb-up { 45% { transform: translateY(-2px); } 0%, 100% { transform: none; } }
+@keyframes nb-down { 45% { transform: translateY(2px); } 0%, 100% { transform: none; } }
+@keyframes nb-left { 45% { transform: translateX(-2px); } 0%, 100% { transform: none; } }
+@keyframes nb-right { 45% { transform: translateX(2px); } 0%, 100% { transform: none; } }
+@keyframes nb-grow-out { 45% { transform: scale(1.14); } 0%, 100% { transform: none; } }
+@keyframes nb-shrink-in { 45% { transform: scale(0.84); } 0%, 100% { transform: none; } }
+@keyframes nb-feed { 0% { transform: translateY(-4px); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
+@keyframes nb-rise { 0% { transform: scaleY(0.35); } 70% { transform: scaleY(1.1); } 100% { transform: none; } }
+@keyframes nb-blink { 30% { opacity: 0.15; } 60% { opacity: 1; } 80% { opacity: 0.4; } 0%, 100% { opacity: 1; } }
+@keyframes nb-swivel { 45% { transform: scaleX(0.7); } 0%, 100% { transform: none; } }
+@keyframes nb-write { 25% { transform: translate(-2px, 0) rotate(-6deg); } 55% { transform: translate(1px, 0) rotate(4deg); } 0%, 100% { transform: none; } }
+@keyframes nb-scan { 30% { transform: translate(-1.5px, -1.5px); } 65% { transform: translate(1.5px, 1px); } 0%, 100% { transform: none; } }
+@keyframes nb-recline { 45% { transform: rotate(-9deg); } 0%, 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-icon .nb-m.nb-m { animation: none !important; }
+}

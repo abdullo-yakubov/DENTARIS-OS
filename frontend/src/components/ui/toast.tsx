@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle } from 'lucide-react'
+import { CheckCircle2, XCircle } from '@/components/icons'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
 type Toast = { id: number; kind: 'success' | 'error'; text: string }

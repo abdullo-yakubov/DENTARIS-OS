@@ -8,6 +8,7 @@ import { P, useAuth } from '@/lib/auth'
 import { errorMessage } from '@/lib/errors'
 import type { ToothEntry, ToothEntryKind } from '@/lib/types'
 import { Odontogram, type Dentition } from './Odontogram'
+import { intlLocale } from '@/lib/format'
 
 const TeethViewer3D = lazy(() => import('./TeethViewer3D'))
 const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()
@@ -46,16 +47,18 @@ export function ToothChart({ patientId }: { patientId: string }) {
   const entries = q.data ?? []
   const forTooth = selected ? entries.filter((e) => e.tooth === selected) : []
   const canWrite = can(P.clinicalWrite)
+  /** Chosen surfaces belong to one tooth. */
+  const selectTooth = (n: number) => { if (n !== selected) setSurfaces(''); setSelected(n) }
 
   return (
-    <Card className="mt-4 p-5">
+    <Card className="mt-4 p-3 sm:p-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t('chart.title')}</h2>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div role="group" className="flex gap-1">
             {(['permanent', 'primary'] as const).map((d) => (
               <Button key={d} size="sm" variant={dentition === d ? 'primary' : 'secondary'} aria-pressed={dentition === d}
-                onClick={() => { setDentition(d); setSelected(null) }}>{t(`chart.${d}`)}</Button>
+                onClick={() => { setDentition(d); setSelected(null); setSurfaces('') }}>{t(`chart.${d}`)}</Button>
             ))}
           </div>
           <div role="group" className="flex gap-1">
@@ -71,13 +74,15 @@ export function ToothChart({ patientId }: { patientId: string }) {
       {q.isLoading ? <Skeleton className="h-40 w-full" />
         : q.isError ? <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
         : view === '3d'
-          ? (webgl ? <Suspense fallback={<Skeleton className="h-80 w-full" />}><TeethViewer3D entries={entries} selected={selected} onSelect={setSelected} dentition={dentition} /></Suspense>
+          ? (webgl ? <Suspense fallback={<Skeleton className="h-80 w-full" />}><TeethViewer3D patientId={patientId} entries={entries} selected={selected} dentition={dentition} surfaces={surfaces}
+              onSelect={selectTooth} onSurfaces={canWrite ? setSurfaces : undefined} /></Suspense>
             : <p className="text-sm text-muted">{t('chart.no3d')}</p>)
-          : <Odontogram entries={entries} selected={selected} onSelect={setSelected} dentition={dentition} />}
+          : <Odontogram entries={entries} selected={selected} dentition={dentition} surfaces={surfaces} onSelect={selectTooth} onSurfaces={canWrite ? setSurfaces : undefined} />}
 
-      <div className="mt-4 border-t border-line pt-4" aria-live="polite">
-        {!selected ? <p className="text-sm text-muted">{t('chart.selectTooth')}</p> : (
-          <>
+      {/* The live region stays mounted; the hint to pick a tooth belongs to the chart above. */}
+      <div aria-live="polite">
+        {selected !== null && (
+          <div className="mt-4 border-t border-line pt-4">
             <h3 className="mb-2 text-sm font-semibold">{t('chart.tooth')} {selected}</h3>
             {forTooth.length === 0 ? <p className="text-sm text-muted">{t('chart.empty')}</p> : (
               <ul className="divide-y divide-line">
@@ -87,8 +92,8 @@ export function ToothChart({ patientId }: { patientId: string }) {
                       <Badge tone={e.resolvedAt ? 'neutral' : 'blue'}>{t(`chart.kinds.${e.kind}`)}</Badge>{' '}
                       <span className="font-medium">{e.code}</span>{e.surfaces && <span className="text-muted"> · {e.surfaces}</span>}
                       {e.note && <p className="text-muted">{e.note}</p>}
-                      <p className="text-xs text-muted">{new Date(e.recordedAt).toLocaleString(i18n.language)}
-                        {e.resolvedAt && <> · {t('chart.resolvedAt')} {new Date(e.resolvedAt).toLocaleDateString(i18n.language)}: {e.resolutionReason}</>}</p>
+                      <p className="text-xs text-muted">{new Date(e.recordedAt).toLocaleString(intlLocale(i18n.language))}
+                        {e.resolvedAt && <> · {t('chart.resolvedAt')} {new Date(e.resolvedAt).toLocaleDateString(intlLocale(i18n.language))}: {e.resolutionReason}</>}</p>
                     </div>
                     {canWrite && !e.resolvedAt && (resolving?.id === e.id ? (
                       <form className="flex items-end gap-2" onSubmit={(ev) => { ev.preventDefault(); resolve.mutate(resolving) }}>
@@ -109,7 +114,7 @@ export function ToothChart({ patientId }: { patientId: string }) {
                 <div className="sm:col-span-4"><Button type="submit" loading={add.isPending}>{t('chart.add')}</Button></div>
               </form>
             )}
-          </>
+          </div>
         )}
       </div>
     </Card>

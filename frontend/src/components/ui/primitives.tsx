@@ -1,5 +1,5 @@
 import { Slot } from '@radix-ui/react-slot'
-import { AlertTriangle, Inbox } from 'lucide-react'
+import { AlertTriangle, Inbox } from '@/components/icons'
 import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -103,12 +103,3 @@ export const PageHeader = ({ title, subtitle, actions }: { title: string; subtit
     {actions && <div className="flex items-center gap-2">{actions}</div>}
   </div>
 )
-
-export function Logo({ className }: { className?: string }) {
-  return (
-    <span className={cn('inline-flex items-center gap-2 font-semibold tracking-tight', className)}>
-      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden><rect width="64" height="64" rx="16" fill="#0B1F3A" /><path d="M32 12c-6 0-9 2-12 2s-6-1-8 2c-3 5 0 12 2 18 2 7 3 18 7 18 3 0 3-10 6-10h10c3 0 3 10 6 10 4 0 5-11 7-18 2-6 5-13 2-18-2-3-5-2-8-2s-6-2-12-2z" fill="#14B8A6" /></svg>
-      DENTALIS <span className="text-brand">OS</span>
-    </span>
-  )
-}

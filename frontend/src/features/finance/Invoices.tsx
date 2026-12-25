@@ -1,14 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, ReceiptText, Trash2 } from 'lucide-react'
+import { Plus, ReceiptText, Trash2 } from '@/components/icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, Card, EmptyState, ErrorState, Field, Input, Select, Skeleton } from '@/components/ui/primitives'
+import { Badge, Button, Card, ErrorState, Field, Input, Select, Skeleton } from '@/components/ui/primitives'
 import { Modal } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast'
 import { get, post } from '@/lib/api'
 import { P, useAuth } from '@/lib/auth'
 import { errorMessage } from '@/lib/errors'
+import { EmptyLine } from '@/features/patients/EmptyLine'
 import type { Invoice, InvoiceStatus, InvoiceSummary, PaymentMethod } from '@/lib/types'
+import { intlLocale } from '@/lib/format'
 
 const TONE: Record<InvoiceStatus, 'warning' | 'success' | 'neutral'> = { Draft: 'warning', Issued: 'success', Voided: 'neutral' }
 const METHODS: PaymentMethod[] = ['Cash', 'Card', 'Transfer']
@@ -32,14 +34,14 @@ export function Invoices({ patientId }: { patientId: string }) {
   const q = useQuery({ queryKey: ['invoices', patientId], queryFn: () => get<InvoiceSummary[]>(`/api/invoices?patientId=${patientId}`) })
 
   return (
-    <Card className="mt-4 p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <Card className="mt-4 p-5 [&_button]:whitespace-nowrap">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t('invoices.title')}</h2>
-        {can(P.financeWrite) && <Button size="sm" onClick={() => setCreating(true)}><ReceiptText size={16} /> {t('invoices.new')}</Button>}
+        {can(P.financeWrite) && <Button size="sm" className="h-11 whitespace-nowrap" onClick={() => setCreating(true)}><ReceiptText size={16} /> {t('invoices.new')}</Button>}
       </div>
       {q.isLoading ? <Skeleton className="h-20 w-full" />
         : q.isError ? <ErrorState message={errorMessage(q.error, t)} onRetry={() => void q.refetch()} />
-        : !q.data?.length ? <EmptyState title={t('invoices.empty')} />
+        : !q.data?.length ? <EmptyLine text={t('invoices.empty')} />
         : <ul className="divide-y divide-line">
             {q.data.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -47,7 +49,7 @@ export function Invoices({ patientId }: { patientId: string }) {
                   <span className="font-medium">{t('invoices.number')} {i.number}</span>{' '}
                   <Badge tone={TONE[i.status]}>{t(`invoices.statuses.${i.status}`)}</Badge>
                   <p className="text-xs text-muted">
-                    {new Date(i.createdAt).toLocaleDateString(i18n.language)} · {t('invoices.total')} {money(i.total, i.currency)} · {t('invoices.balance')} {money(i.balance, i.currency)}
+                    {new Date(i.createdAt).toLocaleDateString(intlLocale(i18n.language))} · {t('invoices.total')} {money(i.total, i.currency)} · {t('invoices.balance')} {money(i.balance, i.currency)}
                   </p>
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => setOpenId(i.id)}>{t('invoices.open')}</Button>
@@ -89,7 +91,7 @@ function CreateDialog({ patientId, onClose, onCreated }: { patientId: string; on
           </div>
         ))}
         <Button type="button" variant="secondary" size="sm" onClick={() => setLines((ls) => [...ls, emptyLine()])}><Plus size={14} /> {t('invoices.addLine')}</Button>
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button type="submit" loading={m.isPending}>{t('common.create')}</Button></div>
+        <div className="flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap"><Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button type="submit" loading={m.isPending}>{t('common.create')}</Button></div>
       </form>
     </Modal>
   )
@@ -117,7 +119,7 @@ function InvoiceDialog({ patientId, id, onClose }: { patientId: string; id: stri
 
   const inv = q.data
   const canWrite = can(P.financeWrite)
-  const fmt = (d: string) => new Date(d).toLocaleString(i18n.language)
+  const fmt = (d: string) => new Date(d).toLocaleString(intlLocale(i18n.language))
   const reversed = new Set(inv?.payments.filter((p) => p.kind === 'Reversal').map((p) => p.reversesPaymentId))
 
   return (
@@ -143,7 +145,7 @@ function InvoiceDialog({ patientId, id, onClose }: { patientId: string; id: stri
           </div>
 
           {mode === 'view' && canWrite && inv.status !== 'Voided' && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
               {inv.status === 'Draft' && <Button loading={issue.isPending} onClick={() => issue.mutate()}>{t('invoices.issue')}</Button>}
               {inv.status === 'Issued' && inv.balance > 0 && <Button onClick={() => { setKey(newKey()); setMode('pay') }}>{t('invoices.pay')}</Button>}
               {(inv.status === 'Draft' || inv.paid === 0) && <Button variant="ghost" onClick={() => { setReason(''); setMode('void') }}>{t('invoices.void')}</Button>}
@@ -153,19 +155,19 @@ function InvoiceDialog({ patientId, id, onClose }: { patientId: string; id: stri
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); pay.mutate() }}>
               <Field label={t('invoices.amount')}>{(a) => <Input {...a} required type="number" min="0.01" max={inv.balance} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
               <Field label={t('invoices.method')}>{(a) => <Select {...a} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>{METHODS.map((x) => <option key={x} value={x}>{t(`invoices.methods.${x}`)}</option>)}</Select>}</Field>
-              <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={pay.isPending}>{t('invoices.pay')}</Button></div>
+              <div className="flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={pay.isPending}>{t('invoices.pay')}</Button></div>
             </form>)}
 
           {mode === 'void' && (
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); voidIt.mutate() }}>
               <Field label={t('invoices.voidReason')}>{(a) => <Input {...a} required value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
-              <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={voidIt.isPending}>{t('invoices.void')}</Button></div>
+              <div className="flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={voidIt.isPending}>{t('invoices.void')}</Button></div>
             </form>)}
 
           {typeof mode === 'object' && (
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); reverse.mutate(mode.reverse) }}>
               <Field label={t('invoices.reverseReason')}>{(a) => <Input {...a} required value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
-              <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={reverse.isPending}>{t('invoices.reverse')}</Button></div>
+              <div className="flex flex-wrap justify-end gap-2 [&>button]:whitespace-nowrap"><Button type="button" variant="ghost" onClick={() => setMode('view')}>{t('common.cancel')}</Button><Button type="submit" loading={reverse.isPending}>{t('invoices.reverse')}</Button></div>
             </form>)}
 
           <div>

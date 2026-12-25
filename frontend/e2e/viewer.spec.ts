@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openTab } from './helpers'
 
 test('3D viewer renders without console errors', async ({ page }) => {
   const errors: string[] = []
@@ -12,6 +13,7 @@ test('3D viewer renders without console errors', async ({ page }) => {
   await page.goto('/patients')
   await page.waitForLoadState('networkidle')
   await page.getByText('Тестов').first().click()
+  await openTab(page, 'Зубы и лечение')
   await expect(page.getByRole('heading', { name: 'Зубная карта' })).toBeVisible()
   await page.waitForTimeout(1500)
   await page.screenshot({ path: 'e2e-results/screens/10-2d.png', fullPage: true })

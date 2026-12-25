@@ -29,6 +29,10 @@ public class FileTests(DentalisFactory f)
         var list = await o.ReadAsync<JsonElement>(await o.GetAsync($"/api/patients/{p}/files"));
         Assert.Equal(1, list.GetArrayLength());
 
+        Assert.Equal(HttpStatusCode.OK, (await o.GetAsync($"/api/patients/{p}/files/{id}/content?preview=true")).StatusCode);
+        var previewed = await (await o.GetAsync("/api/audit")).Content.ReadAsStringAsync();
+        Assert.Contains("clinical.file.previewed", previewed);
+        Assert.DoesNotContain("clinical.file.downloaded", previewed);
         var dl = await o.GetAsync($"/api/patients/{p}/files/{id}/content");
         Assert.Equal(HttpStatusCode.OK, dl.StatusCode);
         Assert.Equal(bytes, await dl.Content.ReadAsByteArrayAsync());
@@ -125,5 +129,75 @@ public class FileTests(DentalisFactory f)
         Assert.Contains("clinical.file.integrity_failed", audit);
         Assert.Contains("clinical.file.uploaded", audit);
         Assert.DoesNotContain("Patient-Secret-Name", audit);
+    }
+
+
+    [Fact]
+    public async Task Metadata_can_be_edited_and_must_point_to_the_patients_own_visit()
+    {
+        var (o, p) = await OwnerWithPatientAsync();
+        var other = await Seed.CreatePatientAsync(o, "Karimov", "Daler");
+        var (dentist, _) = await Seed.CreateUserAsync(o, "Dentist");
+        async Task<Guid> Book(Guid patient, int hour) => (await o.ReadAsync<JsonElement>(await o.PostAsync("/api/appointments",
+            new { patientId = patient, dentistId = dentist, startsAt = Seed.Slot(20, hour), durationMinutes = 30 }))).GetProperty("id").GetGuid();
+        var mine = await Book(p, 6);
+        var theirs = await Book(other, 8);
+        var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", Pdf("m" + Guid.NewGuid()), "a.pdf"))).GetProperty("id").GetGuid();
+
+        object Meta(Guid? visit, int? tooth) => new { category = "XRay", appointmentId = visit, toothFdi = tooth, takenOn = "2026-01-15", description = "Before treatment" };
+        var url = $"/api/patients/{p}/files/{id}";
+        var saved = await o.ReadAsync<JsonElement>(await o.PutAsync(url, Meta(mine, 16)));
+        Assert.Equal("XRay", saved.GetProperty("category").GetString());
+        Assert.Equal(16, saved.GetProperty("toothFdi").GetInt32());
+        Assert.Equal(mine, saved.GetProperty("appointmentId").GetGuid());
+        Assert.Equal("NotScanned", saved.GetProperty("scanStatus").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await o.PutAsync(url, Meta(theirs, 16))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await o.PutAsync(url, Meta(mine, 99))).StatusCode);
+        var visits = await o.ReadAsync<JsonElement>(await o.GetAsync($"/api/patients/{p}/visits"));
+        Assert.Equal(mine, Assert.Single(visits.EnumerateArray()).GetProperty("id").GetGuid());
+
+        var (stranger, _) = await Seed.RegisterOwnerAsync(f);
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.PutAsync(url, Meta(null, null))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Configured_key_encrypts_stored_bytes_and_tampering_is_detected()
+    {
+        const string activeVar = "Storage__Encryption__ActiveKeyId";
+        const string keyVar = "Storage__Encryption__Keys__test1";
+        // Fixed, obviously fake test key.
+        var encrypted = new DentalisFactory(new()
+        {
+            [activeVar] = "test1",
+            [keyVar] = Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray()),
+        });
+        try
+        {
+            await ((IAsyncLifetime)encrypted).InitializeAsync();
+            var (o, _) = await Seed.RegisterOwnerAsync(encrypted);
+            var p = await Seed.CreatePatientAsync(o);
+            var marker = "enc-" + Guid.NewGuid().ToString("N");
+            var bytes = Pdf(marker);
+            Directory.CreateDirectory(DentalisFactory.StorageRoot);
+            var before = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).ToHashSet();
+            var id = (await o.ReadAsync<JsonElement>(await o.UploadAsync($"/api/patients/{p}/files", bytes, "a.pdf"))).GetProperty("id").GetGuid();
+
+            var path = Directory.EnumerateFiles(DentalisFactory.StorageRoot, "*", SearchOption.AllDirectories).Single(x => !before.Contains(x));
+            var stored = File.ReadAllBytes(path);
+            Assert.DoesNotContain(marker, Encoding.ASCII.GetString(stored));
+            Assert.Equal("\0DNTLENC", Encoding.ASCII.GetString(stored, 0, 8));
+            var url = $"/api/patients/{p}/files/{id}/content";
+            Assert.Equal(bytes, await (await o.GetAsync(url)).Content.ReadAsByteArrayAsync());
+
+            stored[^1] ^= 1;
+            File.WriteAllBytes(path, stored);
+            Assert.Equal(HttpStatusCode.Conflict, (await o.GetAsync(url)).StatusCode);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(activeVar, null);
+            Environment.SetEnvironmentVariable(keyVar, null);
+            await ((IAsyncLifetime)encrypted).DisposeAsync();
+        }
     }
 }
